@@ -5,6 +5,7 @@
 
 import { TrackingScripts } from "@modules/analytics";
 import { MyRoomTriggerAndDrawer } from "@modules/cart-checkout";
+import { WaveTransitionProvider } from "@modules/star-bar";
 import { AmbientBackground } from "@shared/components/AmbientBackground";
 import { StorefrontFooter } from "@shared/components/StorefrontFooter";
 import { StorefrontSearchBar } from "@shared/components/StorefrontSearchBar";
@@ -93,12 +94,14 @@ export default function RootLayout({
         <TrackingScripts />
         <UniverseThemeSync />
         <AmbientBackground />
-        <StorefrontSearchBar />
-        <MyRoomTriggerAndDrawer />
+        <WaveTransitionProvider>
+          <StorefrontSearchBar />
+          <MyRoomTriggerAndDrawer />
 
-        <main className="relative z-10">{children}</main>
+          <main className="relative z-10">{children}</main>
 
-        <StorefrontFooter />
+          <StorefrontFooter />
+        </WaveTransitionProvider>
       </body>
     </html>
   );

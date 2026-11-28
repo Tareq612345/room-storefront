@@ -66,12 +66,14 @@ export function StorefrontHomeClient() {
       {snapshot.showStarHeader ? (
         <UniverseStarHeader
           universes={[]}
+          isHome
           disableRemoteSync
           customNodes={snapshot.starUniverses.map((u) => ({
             id: u.id,
             slug: u.slug,
             name: u.name,
             iconPngUrl: u.iconPngUrl,
+            accentColor: u.accentColor,
           }))}
         />
       ) : null}

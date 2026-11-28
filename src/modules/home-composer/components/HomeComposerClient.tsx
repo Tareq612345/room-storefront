@@ -1488,6 +1488,8 @@ export function HomeComposerClient({
               {registry.showStarHeader ? (
                 <UniverseStarHeader
                   universes={[]}
+                  isHome
+                  previewOnly
                   disableRemoteSync
                   customNodes={vaults.universes
                     .filter((u) => u.isActive)
@@ -1496,6 +1498,7 @@ export function HomeComposerClient({
                       slug: u.slug,
                       name: u.name,
                       iconPngUrl: u.iconPngUrl,
+                      accentColor: u.accentColor,
                     }))}
                 />
               ) : null}
