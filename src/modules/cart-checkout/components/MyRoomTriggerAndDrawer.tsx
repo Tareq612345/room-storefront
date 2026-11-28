@@ -185,7 +185,11 @@ export function MyRoomTriggerAndDrawer() {
     [enabledPaymentMethods, paymentMethod]
   );
 
-  if (pathname?.includes("/schema") || pathname?.includes("/admin")) {
+  if (
+    pathname?.includes("/schema") ||
+    pathname?.includes("/admin") ||
+    pathname?.includes("/lab")
+  ) {
     return null;
   }
 

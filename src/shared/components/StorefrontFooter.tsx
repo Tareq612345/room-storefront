@@ -84,7 +84,11 @@ export function StorefrontFooter() {
     };
   }, []);
 
-  if (pathname?.includes("/admin") || pathname?.includes("/schema")) {
+  if (
+    pathname?.includes("/admin") ||
+    pathname?.includes("/schema") ||
+    pathname?.includes("/lab")
+  ) {
     return null;
   }
 

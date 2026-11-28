@@ -92,7 +92,11 @@ export function StorefrontSearchBar() {
       .slice(0, 10);
   }, [catalog, query]);
 
-  if (pathname?.includes("/schema") || pathname?.includes("/admin")) {
+  if (
+    pathname?.includes("/schema") ||
+    pathname?.includes("/admin") ||
+    pathname?.includes("/lab")
+  ) {
     return null;
   }
 

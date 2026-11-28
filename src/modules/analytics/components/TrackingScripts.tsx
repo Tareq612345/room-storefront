@@ -22,7 +22,13 @@ export function TrackingScripts() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname?.includes("/admin") || pathname?.includes("/schema")) return;
+    if (
+      pathname?.includes("/admin") ||
+      pathname?.includes("/schema") ||
+      pathname?.includes("/lab")
+    ) {
+      return;
+    }
 
     let active = true;
     (async () => {
