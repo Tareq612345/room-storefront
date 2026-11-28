@@ -1,8 +1,10 @@
 /**
  * @file src/modules/animations-lab/components/TransitionLabClient.tsx
- * @purpose Full-Screen Tactical Grid & Scanline Page Transition Lab (/lab/transition/):
- *   Reproduces the rectangular pixelated/scanline card reveal from the uploaded Genshin video across the full viewport (100vw x 100vh)
- *   to preview navigating between the 5 Universe stars on the Homepage before deploying to production.
+ * @purpose Full-Screen Page Transition Lab (/lab/transition/) faithfully reproducing every frame layer of the uploaded video (F14-F50):
+ *   1) Deep midnight-indigo veil + soft feathered vertical aurora columns (indigo/violet/warm-amber-or-accent)
+ *   2) Crisp white 4-point concave sparkles popping cleanly inside the vertical mist while page swaps at midpoint
+ *   3) Tall thin vertical white light-needles & translucent violet glass bars streaking vertically as the new page unveils
+ *   4) Brilliant glowing pure-white perimeter frame + top-center diamond crest flash settling completely still (0% idle motion)
  */
 
 "use client";
@@ -37,8 +39,8 @@ interface LabUniverseNode {
   iconPngUrl: string | null;
 }
 
-type TransitionVariant = "tactical-grid" | "scan-curtain" | "diagonal-dissolve";
-type TransitionSpeed = "fast" | "balanced" | "cinematic";
+type TransitionPaletteMode = "exact-video" | "universe-tint";
+type TransitionSpeed = "fast" | "exact" | "cinematic";
 
 const DEFAULT_PAGES: Record<StarSlotKey, LabUniverseNode> = {
   s1: {
@@ -46,7 +48,7 @@ const DEFAULT_PAGES: Record<StarSlotKey, LabUniverseNode> = {
     slug: "anime",
     name: "Anime Universe",
     tagline: "أركيف الأنمي والقطع النادرة — إضاءات، مجسمات، وديكورات حصرية.",
-    accentHex: "#a855f7",
+    accentHex: "#7c5cff",
     iconPngUrl: null,
   },
   s2: {
@@ -62,7 +64,7 @@ const DEFAULT_PAGES: Record<StarSlotKey, LabUniverseNode> = {
     slug: "home",
     name: "ROOM Main Hub",
     tagline: "الصفحة الرئيسية — بوابة الفروع الخمس والمنتجات المميزة.",
-    accentHex: "#ffffff",
+    accentHex: "#8b6eff",
     iconPngUrl: null,
   },
   s4: {
@@ -78,15 +80,15 @@ const DEFAULT_PAGES: Record<StarSlotKey, LabUniverseNode> = {
     slug: "anime",
     name: "Collectors Wing",
     tagline: "الجناح الخامس — إصدارات محدودة ومقتنيات فنية مميزة.",
-    accentHex: "#f59e0b",
+    accentHex: "#eab308",
     iconPngUrl: null,
   },
 };
 
 const SPEED_MS: Record<TransitionSpeed, number> = {
-  fast: 680,
-  balanced: 920,
-  cinematic: 1250,
+  fast: 850,
+  exact: 1200, // Exact 36-frame @ 30fps video timing (F14..F50)
+  cinematic: 1550,
 };
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -99,16 +101,14 @@ function hexToRgb(hex: string): [number, number, number] {
           .join("")
       : clean.padEnd(6, "0").slice(0, 6);
   return [
-    parseInt(full.slice(0, 2), 16) || 168,
-    parseInt(full.slice(2, 4), 16) || 85,
-    parseInt(full.slice(4, 6), 16) || 247,
+    parseInt(full.slice(0, 2), 16) || 124,
+    parseInt(full.slice(2, 4), 16) || 92,
+    parseInt(full.slice(4, 6), 16) || 255,
   ];
 }
 
-// Deterministic pseudo-random helper [0, 1) per grid cell
-function cellHash(col: number, row: number, seed: number): number {
-  const n = Math.sin(col * 127.1 + row * 311.7 + seed * 74.7) * 43758.5453123;
-  return n - Math.floor(n);
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
 }
 
 function CyberDashTrack({
@@ -121,8 +121,8 @@ function CyberDashTrack({
   segments: readonly DashSegment[];
 }) {
   const uid = useId().replace(/:/g, "");
-  const gradId = `tr-fade-${side}-${uid}`;
-  const maskId = `tr-mask-${side}-${uid}`;
+  const gradId = `tr2-fade-${side}-${uid}`;
+  const maskId = `tr2-mask-${side}-${uid}`;
   const maskX = side === "left" ? 0 : 950;
   const maskWidth = side === "left" ? 420 : 419.872;
 
@@ -210,25 +210,24 @@ function StarGlyph({
 }
 
 /**
- * 60fps Full-Screen Canvas Transition Overlay matching the Genshin Tactical Sweep card reveal video:
- * - Phase 1 (0 .. 0.45): Pixelated mosaic tiles + horizontal white/silver/accent digital streaks sweep across 100vw x 100vh to cover old screen.
- * - Midpoint (~0.45 .. 0.55): Screen is fully covered while new Universe page swaps underneath, flashing subtle center 4-point star crest.
- * - Phase 2 (0.55 .. 1.0): Tiles & luminous scanlines dissolve away across the entire screen, unveiling the newly opened Universe page!
+ * Exact 1:1 recreation of the Genshin Tactical Sweep card reveal (Frames F14..F50) scaled to 100vw x 100vh:
+ * - Soft feathered VERTICAL aurora columns (midnight indigo, violet, subtle warm gold/accent) drifting vertically
+ * - Crisp pure-white 4-point diamond stars popping inside the misty veil (F20..F43)
+ * - Tall vertical translucent purple bars & 1.5px bright white vertical light needles shooting up/down as veil clears (F24..F41)
+ * - Radiant pure-white outer screen frame flash + top-center diamond emblem lock (F39..F50)
  */
-function FullscreenSweepOverlay({
+function ExactVideoTransitionOverlay({
   active,
-  variant,
+  paletteMode,
   durationMs,
   accentHex,
-  targetName,
   onMidpointSwap,
   onComplete,
 }: {
   active: boolean;
-  variant: TransitionVariant;
+  paletteMode: TransitionPaletteMode;
   durationMs: number;
   accentHex: string;
-  targetName: string;
   onMidpointSwap: () => void;
   onComplete: () => void;
 }) {
@@ -250,143 +249,246 @@ function FullscreenSweepOverlay({
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const [r, g, b] = hexToRgb(accentHex);
-    const tileSize = W < 640 ? 28 : 42;
-    const cols = Math.ceil(W / tileSize);
-    const rows = Math.ceil(H / tileSize);
-    const seed = Math.random() * 100;
+    const [ar, ag, ab] = hexToRgb(accentHex);
 
-    let rafId = 0;
-    const start = performance.now();
-
-    const getCellThreshold = (c: number, row: number, isReveal: boolean): number => {
-      const nx = c / Math.max(1, cols - 1);
-      const ny = row / Math.max(1, rows - 1);
-      const jitter = (cellHash(c, row, seed) - 0.5) * 0.24;
-
-      if (variant === "scan-curtain") {
-        // Horizontal sweep left -> right with pixelated noisy leading band (just like video frame 00:01!)
-        return Math.min(0.98, Math.max(0.02, (isReveal ? nx : nx) * 0.78 + jitter * 0.65 + 0.1));
-      }
-      if (variant === "diagonal-dissolve") {
-        // Diagonal top-left -> bottom-right mosaic sweep
-        return Math.min(0.98, Math.max(0.02, ((nx + ny) * 0.5) * 0.78 + jitter * 0.7 + 0.1));
-      }
-      // tactical-grid (default closest to Genshin rectangular pixel sweep):
-      // Row-staggered horizontal sweep from left-to-right + micro vertical wave
-      const rowNoise = (cellHash(0, row, seed + 3) - 0.5) * 0.18;
-      return Math.min(0.98, Math.max(0.02, nx * 0.72 + rowNoise + jitter * 0.55 + 0.12));
+    // Deterministic seeded PRNG for repeatable cinematic layout
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
     };
 
-    const drawFourPointStar = (cx: number, cy: number, size: number, alpha: number) => {
+    // 1. Vertical Aurora Curtain Columns (visible in F18..F28)
+    const numCols = W < 640 ? 22 : 38;
+    const auroraCols = Array.from({ length: numCols }, (_, i) => {
+      const baseX = (i / numCols) * W + (rand() - 0.5) * 18;
+      const colW = (W / numCols) * (0.9 + rand() * 1.15);
+      const toneRoll = rand();
+      // Exact palette from video F20-F22: deep indigo, muted violet, warm soft gold, or Universe tint
+      let rgb: [number, number, number];
+      if (paletteMode === "universe-tint" && toneRoll > 0.35) {
+        rgb = [ar, ag, ab];
+      } else if (toneRoll < 0.45) {
+        rgb = [52, 62, 128]; // deep indigo
+      } else if (toneRoll < 0.78) {
+        rgb = [94, 78, 152]; // muted twilight violet
+      } else {
+        rgb = [142, 118, 102]; // subtle warm muted gold glow seen in F20/F22 bottom-left!
+      }
+      return {
+        x: baseX,
+        w: colW,
+        rgb,
+        yStart: (rand() - 0.5) * H * 0.35,
+        vy: (rand() > 0.5 ? 1 : -1) * (25 + rand() * 55),
+        alphaPeak: 0.28 + rand() * 0.42,
+      };
+    });
+
+    // 2. Concave 4-point Pure-White Sparkles (visible in F20..F43)
+    const sparkles = Array.from({ length: 28 }, (_, i) => {
+      const isLateHero = i >= 25; // 2-3 crisp late sparkles visible at F41!
+      return {
+        x: W * (0.06 + rand() * 0.88),
+        y: H * (0.08 + rand() * 0.84),
+        size: isLateHero ? 9 + rand() * 6 : 5 + rand() * 11,
+        tStart: isLateHero ? 0.56 + rand() * 0.14 : 0.14 + rand() * 0.28,
+        tDur: isLateHero ? 0.24 : 0.28 + rand() * 0.2,
+        vy: (rand() - 0.5) * 28,
+      };
+    });
+
+    // 3. Thin Vertical Rising/Falling Light Needles & Purple Glass Bars (visible in F24..F45)
+    const verticalStreaks = Array.from({ length: 34 }, () => {
+      const isWhiteNeedle = rand() > 0.34;
+      const dir = rand() > 0.42 ? -1 : 1; // mostly rising + a few dropping
+      return {
+        x: W * (0.02 + rand() * 0.96),
+        y0: H * (0.15 + rand() * 0.7),
+        w: isWhiteNeedle ? 1.2 + rand() * 1.4 : 4 + rand() * 6,
+        h: isWhiteNeedle ? 42 + rand() * 110 : 70 + rand() * 140,
+        dir,
+        speed: isWhiteNeedle ? 140 + rand() * 190 : 80 + rand() * 110,
+        tStart: 0.26 + rand() * 0.34,
+        tDur: 0.28 + rand() * 0.22,
+        isWhiteNeedle,
+        rgb: paletteMode === "universe-tint" ? ([ar, ag, ab] as [number, number, number]) : ([98, 74, 178] as [number, number, number]),
+      };
+    });
+
+    const drawFourPointStar = (cx: number, cy: number, radius: number, alpha: number) => {
+      if (alpha <= 0.01 || radius <= 0.2) return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - size);
-      ctx.bezierCurveTo(cx, cy - size * 0.2, cx + size * 0.2, cy, cx + size, cy);
-      ctx.bezierCurveTo(cx + size * 0.2, cy, cx, cy + size * 0.2, cx, cy + size);
-      ctx.bezierCurveTo(cx, cy + size * 0.2, cx - size * 0.2, cy, cx - size, cy);
-      ctx.bezierCurveTo(cx - size * 0.2, cy, cx, cy - size * 0.2, cx, cy - size);
-      ctx.closePath();
+      // Subtle soft star glow
+      ctx.shadowColor = "rgba(255,255,255,0.9)";
+      ctx.shadowBlur = radius * 0.9;
       ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - radius);
+      ctx.bezierCurveTo(cx, cy - radius * 0.18, cx + radius * 0.18, cy, cx + radius, cy);
+      ctx.bezierCurveTo(cx + radius * 0.18, cy, cx, cy + radius * 0.18, cx, cy + radius);
+      ctx.bezierCurveTo(cx, cy + radius * 0.18, cx - radius * 0.18, cy, cx - radius, cy);
+      ctx.bezierCurveTo(cx - radius * 0.18, cy, cx, cy - radius * 0.18, cx, cy - radius);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
     };
+
+    const drawTopCrest = (cx: number, yTop: number, alpha: number) => {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = "#ffffff";
+      ctx.fillStyle = "#14182b";
+      ctx.lineWidth = 2;
+
+      // Ornate top diamond ornament matching video F39-F50 center-top diamond crest
+      const s = 13;
+      ctx.beginPath();
+      ctx.moveTo(cx, yTop - s);
+      ctx.lineTo(cx + s, yTop);
+      ctx.lineTo(cx, yTop + s);
+      ctx.lineTo(cx - s, yTop);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner crisp star diamond dot
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(cx, yTop - 5.5);
+      ctx.lineTo(cx + 5.5, yTop);
+      ctx.lineTo(cx, yTop + 5.5);
+      ctx.lineTo(cx - 5.5, yTop);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    let rafId = 0;
+    const start = performance.now();
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
       ctx.clearRect(0, 0, W, H);
 
-      if (t >= 0.48 && !swapCalledRef.current) {
+      // Swap actual Universe content cleanly underneath while veil is at peak opacity (t ≈ 0.34, around F22!)
+      if (t >= 0.34 && !swapCalledRef.current) {
         swapCalledRef.current = true;
         onMidpointSwap();
       }
 
-      const isCover = t < 0.45;
-      const isHold = t >= 0.45 && t <= 0.56;
-      const localP = isCover ? t / 0.45 : isHold ? 1 : (t - 0.56) / 0.44;
+      // Layer A: Deep Midnight Indigo Backdrop Veil
+      // F14..F18 (t=0..0.16): quickly fades up to opaque cover
+      // F18..F28 (t=0.16..0.44): solid dark curtain
+      // F28..F40 (t=0.44..0.72): smoothly fades away revealing new page underneath!
+      let veilAlpha = 0;
+      if (t < 0.16) {
+        veilAlpha = clamp01(t / 0.16);
+      } else if (t < 0.42) {
+        veilAlpha = 1;
+      } else if (t < 0.72) {
+        const u = (t - 0.42) / 0.30;
+        veilAlpha = 1 - u * u * (3 - 2 * u); // smooth ease fade reveal
+      }
 
-      if (isHold) {
-        // Full opaque screen cover + crisp glowing grid tint & center 4-point star crest
-        ctx.fillStyle = "#040309";
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle mosaic shimmer backdrop across full screen
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.14)`;
-        ctx.lineWidth = 1;
-        for (let c = 0; c < cols; c++) {
-          for (let row = 0; row < rows; row++) {
-            const hVal = cellHash(c, row, seed);
-            if (hVal > 0.76) {
-              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(hVal - 0.72) * 0.35})`;
-              ctx.fillRect(c * tileSize, row * tileSize, tileSize - 1, tileSize - 1);
-            }
-          }
-        }
-
-        // Brief crisp center 4-point star + target world label
-        const holdAlpha = Math.sin(((t - 0.45) / 0.11) * Math.PI);
-        drawFourPointStar(W / 2, H / 2 - 18, 22, 0.9 * holdAlpha + 0.1);
+      if (veilAlpha > 0.005) {
         ctx.save();
-        ctx.globalAlpha = 0.92;
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "600 15px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(targetName.toUpperCase(), W / 2, H / 2 + 24);
+        ctx.globalAlpha = veilAlpha;
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, "#12162b");
+        bgGrad.addColorStop(0.5, "#191b34");
+        bgGrad.addColorStop(1, "#0d1020");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
         ctx.restore();
-      } else {
-        // Draw tile matrix (covering on phase 1, uncovering on phase 2!)
-        for (let c = 0; c < cols; c++) {
-          for (let row = 0; row < rows; row++) {
-            const thresh = getCellThreshold(c, row, !isCover);
-            const distFromFront = isCover ? localP - thresh : thresh - localP;
+      }
 
-            if (distFromFront > 0) {
-              // Solid dark tile concealing background
-              const edgeGlow = distFromFront < 0.11;
-              if (edgeGlow) {
-                const intensity = 1 - distFromFront / 0.11;
-                const isBrightWhite = cellHash(c, row, seed + 9) > 0.55;
-                ctx.fillStyle = isBrightWhite
-                  ? `rgba(255, 255, 255, ${0.42 * intensity + 0.15})`
-                  : `rgba(${r}, ${g}, ${b}, ${0.55 * intensity + 0.18})`;
-                ctx.fillRect(c * tileSize, row * tileSize, tileSize + 0.5, tileSize + 0.5);
+      // Layer B: Soft Vertical Aurora Curtain Columns (visible F16..F37)
+      let auroraStrength = 0;
+      if (t >= 0.06 && t <= 0.74) {
+        if (t < 0.24) auroraStrength = (t - 0.06) / 0.18;
+        else if (t < 0.46) auroraStrength = 1;
+        else auroraStrength = 1 - (t - 0.46) / 0.28;
+      }
 
-                // Crisp pixel border spark
-                ctx.strokeStyle = `rgba(255, 255, 255, ${0.75 * intensity})`;
-                ctx.lineWidth = 1;
-                ctx.strokeRect(c * tileSize + 0.5, row * tileSize + 0.5, tileSize - 1, tileSize - 1);
-              } else {
-                ctx.fillStyle = "#040309";
-                ctx.fillRect(c * tileSize, row * tileSize, tileSize + 0.5, tileSize + 0.5);
-              }
-            } else if (distFromFront > -0.14) {
-              // Luminous horizontal speed-scanline streaks right on the leading edge (exact video look!)
-              const streakStrength = 1 - Math.abs(distFromFront) / 0.14;
-              const hRand = cellHash(c, row, seed + 17);
-              if (hRand > 0.38) {
-                const barH = hRand > 0.8 ? 3.5 : 1.5;
-                const barW = tileSize * (0.65 + hRand * 1.45);
-                const yOff = tileSize * cellHash(row, c, seed + 23);
-                ctx.fillStyle =
-                  hRand > 0.72
-                    ? `rgba(255, 255, 255, ${0.88 * streakStrength})`
-                    : `rgba(${r}, ${g}, ${b}, ${0.85 * streakStrength})`;
-                ctx.fillRect(c * tileSize - barW * 0.25, row * tileSize + yOff, barW, barH);
-              }
-            }
-          }
-        }
+      if (auroraStrength > 0.01) {
+        for (const col of auroraCols) {
+          const yOff = col.yStart + col.vy * t;
+          const grad = ctx.createLinearGradient(col.x, yOff, col.x, yOff + H);
+          const [r, g, b] = col.rgb;
+          const a = col.alphaPeak * auroraStrength;
+          grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+          grad.addColorStop(0.22, `rgba(${r},${g},${b},${a * 0.8})`);
+          grad.addColorStop(0.55, `rgba(${r},${g},${b},${a})`);
+          grad.addColorStop(0.82, `rgba(${r},${g},${b},${a * 0.6})`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
 
-        // Extra bright horizontal leading sweep line in scan-curtain & tactical-grid modes
-        if (variant === "scan-curtain") {
-          const beamX = localP * W;
-          const grad = ctx.createLinearGradient(beamX - 42, 0, beamX + 18, 0);
-          grad.addColorStop(0, "rgba(255,255,255,0)");
-          grad.addColorStop(0.7, `rgba(${r}, ${g}, ${b}, 0.55)`);
-          grad.addColorStop(1, "rgba(255,255,255,0.92)");
           ctx.fillStyle = grad;
-          ctx.fillRect(beamX - 42, 0, 60, H);
+          ctx.fillRect(col.x, 0, col.w, H);
+        }
+      }
+
+      // Layer C: Thin Vertical Rising/Falling Light Needles & Translucent Violet Vertical Bars (F24..F45)
+      for (const st of verticalStreaks) {
+        const lt = (t - st.tStart) / st.tDur;
+        if (lt < 0 || lt > 1) continue;
+        const fade = Math.sin(lt * Math.PI);
+        const curY = st.y0 + st.dir * st.speed * lt;
+
+        if (st.isWhiteNeedle) {
+          const nGrad = ctx.createLinearGradient(st.x, curY, st.x, curY + st.h);
+          nGrad.addColorStop(0, "rgba(255,255,255,0)");
+          nGrad.addColorStop(0.5, `rgba(255,255,255,${0.9 * fade})`);
+          nGrad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = nGrad;
+          ctx.fillRect(st.x, curY, st.w, st.h);
+        } else {
+          const [r, g, b] = st.rgb;
+          const bGrad = ctx.createLinearGradient(st.x, curY, st.x, curY + st.h);
+          bGrad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+          bGrad.addColorStop(0.45, `rgba(${r},${g},${b},${0.65 * fade})`);
+          bGrad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(st.x, curY, st.w, st.h);
+        }
+      }
+
+      // Layer D: Pure-White 4-Point Concave Sparkles (F20..F43)
+      for (const sp of sparkles) {
+        const lt = (t - sp.tStart) / sp.tDur;
+        if (lt < 0 || lt > 1) continue;
+        const pulse = Math.sin(lt * Math.PI);
+        drawFourPointStar(sp.x, sp.y + sp.vy * lt, sp.size * (0.45 + 0.65 * pulse), pulse);
+      }
+
+      // Layer E: Radiant Glowing White Outer Screen Border Flash + Top-Center Diamond Crest (F37..F50)
+      if (t >= 0.62) {
+        const bt = (t - 0.62) / 0.38; // 0..1 across F37..F50
+        // Sharp flash peak around bt=0.22 (F39-F41), then smooth fade to 0 at bt=1.0 (F50+)
+        const borderAlpha = bt < 0.22 ? bt / 0.22 : Math.max(0, 1 - (bt - 0.22) / 0.78);
+
+        if (borderAlpha > 0.01) {
+          const inset = 6;
+          ctx.save();
+          ctx.globalAlpha = borderAlpha;
+          ctx.shadowColor = paletteMode === "universe-tint" ? accentHex : "#ffffff";
+          ctx.shadowBlur = 22 * borderAlpha + 6;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+
+          // Inner crisp second hairline edge
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = `rgba(255,255,255,${0.75 * borderAlpha})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(inset + 5, inset + 5, W - (inset + 5) * 2, H - (inset + 5) * 2);
+          ctx.restore();
+
+          drawTopCrest(W / 2, inset + 10, borderAlpha);
         }
       }
 
@@ -400,7 +502,7 @@ function FullscreenSweepOverlay({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, variant, durationMs, accentHex, targetName, onMidpointSwap, onComplete]);
+  }, [active, paletteMode, durationMs, accentHex, onMidpointSwap, onComplete]);
 
   if (!active) return null;
 
@@ -419,11 +521,20 @@ export function TransitionLabClient() {
   const [pendingSlot, setPendingSlot] = useState<StarSlotKey>("c");
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const [variant, setVariant] = useState<TransitionVariant>("tactical-grid");
-  const [speed, setSpeed] = useState<TransitionSpeed>("balanced");
+  const [paletteMode, setPaletteMode] = useState<TransitionPaletteMode>("exact-video");
+  const [speed, setSpeed] = useState<TransitionSpeed>("exact");
 
   useEffect(() => {
-    const applyUniverses = (list: Array<{ id: string; slug: string; name: string; tagline?: string; accentColor?: string | null; iconPngUrl: string | null }>) => {
+    const applyUniverses = (
+      list: Array<{
+        id: string;
+        slug: string;
+        name: string;
+        tagline?: string;
+        accentColor?: string | null;
+        iconPngUrl: string | null;
+      }>
+    ) => {
       if (list.length === 0) return;
       setNodesMap((prev) => ({
         ...prev,
@@ -488,7 +599,7 @@ export function TransitionLabClient() {
         const resolved = await fetchResolvedUniversesForStorefront();
         if (mounted && resolved.length > 0) applyUniverses(resolved);
       } catch {
-        // fallback defaults remain
+        // Keep default items
       }
     })();
     return () => {
@@ -535,20 +646,19 @@ export function TransitionLabClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {/* Variant selector */}
+            {/* Palette comparison */}
             {(
               [
-                { id: "tactical-grid", label: "شبكة + خطوط الفيديو (Tactical Grid)" },
-                { id: "scan-curtain", label: "ستارة مسح ضوئية (Scan Curtain)" },
-                { id: "diagonal-dissolve", label: "انتشار قطري (Diagonal)" },
+                { id: "exact-video", label: "ألوان الفيديو الأصلية (نيلي + بنفسجي + وميض أبيض)" },
+                { id: "universe-tint", label: "مزج مع لون العالم المختار" },
               ] as const
             ).map((opt) => (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setVariant(opt.id)}
+                onClick={() => setPaletteMode(opt.id)}
                 className={`rounded-xl border px-3 py-1.5 font-semibold transition ${
-                  variant === opt.id
+                  paletteMode === opt.id
                     ? "border-white/60 bg-white/15 text-white"
                     : "border-white/12 bg-white/5 text-white/65 hover:border-white/30"
                 }`}
@@ -561,9 +671,9 @@ export function TransitionLabClient() {
             <div className="flex items-center gap-1 rounded-xl border border-white/12 bg-black/40 p-1">
               {(
                 [
-                  { id: "fast", label: "سريع 0.68s" },
-                  { id: "balanced", label: "متوسط 0.92s" },
-                  { id: "cinematic", label: "سينمائي 1.25s" },
+                  { id: "fast", label: "سريع 0.85s" },
+                  { id: "exact", label: "سرعة الفيديو 1.2s" },
+                  { id: "cinematic", label: "أبطأ 1.55s" },
                 ] as const
               ).map((sp) => (
                 <button
@@ -589,7 +699,6 @@ export function TransitionLabClient() {
 
           <div className="relative h-full aspect-[530/215] shrink-0 select-none">
             <svg viewBox={RA_CENTER_VIEWBOX} className="block h-full w-full pointer-events-none" fill="none" aria-hidden="true">
-              {/* Subtle settled glow highlight on the currently open star */}
               <path
                 d={activeFillPath}
                 fill={currentUniverse.accentHex}
@@ -623,7 +732,6 @@ export function TransitionLabClient() {
               <path d={RA_GLYPHS.M} fill="#ffffff" fillRule="evenodd" />
             </svg>
 
-            {/* Center RM Home Star */}
             <button
               type="button"
               onClick={() => triggerUniverseSwitch("c")}
@@ -631,7 +739,6 @@ export function TransitionLabClient() {
               className="absolute left-1/2 top-1/2 z-10 h-[76%] w-[18%] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
             />
 
-            {/* 4 Flanking Stars */}
             {(["s1", "s2", "s4", "s5"] as const).map((slotKey) => {
               const node = nodesMap[slotKey];
               const meta = RA_STAR_META[slotKey];
@@ -691,17 +798,13 @@ export function TransitionLabClient() {
               onClick={() => triggerUniverseSwitch(activeSlot)}
               className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/20"
             >
-              إعادة تجربة الانتقال على هذه الصفحة ↻
+              إعادة تشغيل نفس حركة الفيديو ↻
             </button>
           </div>
 
-          {/* Sample Showcase Mock Cards simulating real page content swaps */}
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
             {[1, 2, 3].map((card) => (
-              <div
-                key={card}
-                className="rounded-2xl border border-white/10 bg-black/45 p-5"
-              >
+              <div key={card} className="rounded-2xl border border-white/10 bg-black/45 p-5">
                 <div
                   className="h-32 w-full rounded-xl border border-white/10"
                   style={{
@@ -712,15 +815,14 @@ export function TransitionLabClient() {
                   {currentUniverse.name} — عنصر #{card}
                 </p>
                 <p className="mt-1 text-xs text-white/55">
-                  محتوى تجريبي يتغيّر لحظة امتلاء الشاشة بالكامل بأنيميشن المربعات والخطوط ثم ينكشف بهذه الصفحة الجديدة.
+                  أعمدة الضباب الرأسية + النجوم الرباعية + خيوط النور الصاعدة + ومضة الإطار الأبيض والماسة العلوية كما في الفيديو تماماً.
                 </p>
               </div>
             ))}
           </div>
 
-          {/* Quick Star Buttons below too for convenience */}
           <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
-            <span className="text-xs text-white/55">أو اضغط سريعاً للتبديل بين الصفحات الـ 5:</span>
+            <span className="text-xs text-white/55">أو اضغط للتبديل بين الـ 5 عوالم:</span>
             {(["s1", "s2", "c", "s4", "s5"] as const).map((k) => {
               const u = nodesMap[k];
               const isAct = activeSlot === k;
@@ -743,13 +845,12 @@ export function TransitionLabClient() {
         </div>
       </main>
 
-      {/* Full-Screen Viewport Overlay (100vw x 100vh) */}
-      <FullscreenSweepOverlay
+      {/* Full-Screen Viewport Overlay matching Frames F14..F50 */}
+      <ExactVideoTransitionOverlay
         active={isTransitioning}
-        variant={variant}
+        paletteMode={paletteMode}
         durationMs={SPEED_MS[speed]}
         accentHex={targetUniverse.accentHex}
-        targetName={targetUniverse.name}
         onMidpointSwap={handleMidpointSwap}
         onComplete={handleComplete}
       />
