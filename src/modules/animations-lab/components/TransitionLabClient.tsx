@@ -40,10 +40,70 @@ interface LabUniverseNode {
 
 type TransitionVariant =
   | "video-wave"
+  | "video-wave-dense"
+  | "video-wave-ultra"
   | "vertical-aurora"
   | "tactical-grid"
   | "scan-curtain"
   | "diagonal-dissolve";
+
+type WaveVariant = "video-wave" | "video-wave-dense" | "video-wave-ultra";
+
+interface WaveDensitySpec {
+  grayDesktop: number;
+  grayMobile: number;
+  whiteDesktop: number;
+  whiteMobile: number;
+  sparkles: number;
+  veilPeak: number;
+  grayAlphaMin: number;
+  grayAlphaSpan: number;
+  ribbonMinW: number;
+  ribbonSpanW: number;
+}
+
+const WAVE_DENSITY_PRESETS: Record<WaveVariant, WaveDensitySpec> = {
+  "video-wave": {
+    grayDesktop: 74,
+    grayMobile: 44,
+    whiteDesktop: 76,
+    whiteMobile: 42,
+    sparkles: 24,
+    veilPeak: 0.62,
+    grayAlphaMin: 0.24,
+    grayAlphaSpan: 0.36,
+    ribbonMinW: 5,
+    ribbonSpanW: 19,
+  },
+  "video-wave-dense": {
+    grayDesktop: 170,
+    grayMobile: 96,
+    whiteDesktop: 185,
+    whiteMobile: 105,
+    sparkles: 44,
+    veilPeak: 0.78,
+    grayAlphaMin: 0.28,
+    grayAlphaSpan: 0.42,
+    ribbonMinW: 4,
+    ribbonSpanW: 17,
+  },
+  "video-wave-ultra": {
+    grayDesktop: 290,
+    grayMobile: 165,
+    whiteDesktop: 320,
+    whiteMobile: 180,
+    sparkles: 68,
+    veilPeak: 0.9,
+    grayAlphaMin: 0.32,
+    grayAlphaSpan: 0.48,
+    ribbonMinW: 3,
+    ribbonSpanW: 15,
+  },
+};
+
+function isWaveVariant(v: TransitionVariant): v is WaveVariant {
+  return v === "video-wave" || v === "video-wave-dense" || v === "video-wave-ultra";
+}
 
 type TransitionPaletteMode = "exact-video" | "universe-tint";
 type TransitionSpeed = "fast" | "exact" | "cinematic";
@@ -269,8 +329,9 @@ function TransitionCanvasOverlay({
       return seed / 4294967296;
     };
 
-    // Precompute upward-flowing Gray Ribbons & Thin Glowing White Threads for "video-wave"
-    const numGrayRibbons = W < 640 ? 44 : 74;
+    // Precompute upward-flowing Gray Ribbons & Thin Glowing White Threads scaled cleanly by chosen wave density
+    const wavePreset = isWaveVariant(variant) ? WAVE_DENSITY_PRESETS[variant] : WAVE_DENSITY_PRESETS["video-wave"];
+    const numGrayRibbons = W < 640 ? wavePreset.grayMobile : wavePreset.grayDesktop;
     const grayRibbons = Array.from({ length: numGrayRibbons }, (_, i) => {
       const x = (i / numGrayRibbons) * W + (rand() - 0.5) * 26;
       const wavePhase = Math.sin((x / W) * Math.PI * 2.2 + 0.5) * 0.06;
@@ -285,41 +346,42 @@ function TransitionCanvasOverlay({
               : [82, 86, 108]; // deeper neutral charcoal gray
       return {
         x,
-        w: 5 + rand() * 19,
-        h: H * (0.20 + rand() * 0.34),
-        startY: H * (0.82 + rand() * 0.52),
-        travelY: H * (1.25 + rand() * 0.65),
-        delay: Math.max(0, 0.02 + rand() * 0.24 + wavePhase),
-        dur: 0.42 + rand() * 0.26,
-        alpha: 0.24 + rand() * 0.36,
+        w: wavePreset.ribbonMinW + rand() * wavePreset.ribbonSpanW,
+        h: H * (0.20 + rand() * 0.36),
+        startY: H * (0.80 + rand() * 0.58),
+        travelY: H * (1.28 + rand() * 0.68),
+        delay: Math.max(0, 0.015 + rand() * 0.25 + wavePhase),
+        dur: 0.42 + rand() * 0.28,
+        alpha: wavePreset.grayAlphaMin + rand() * wavePreset.grayAlphaSpan,
         rgb,
       };
     });
 
-    const numWhiteThreads = W < 640 ? 42 : 76;
-    const whiteThreads = Array.from({ length: numWhiteThreads }, () => {
-      const x = W * (0.015 + rand() * 0.97);
+    const numWhiteThreads = W < 640 ? wavePreset.whiteMobile : wavePreset.whiteDesktop;
+    const whiteThreads = Array.from({ length: numWhiteThreads }, (_, i) => {
+      const x = W * (0.01 + rand() * 0.98);
       const wavePhase = Math.sin((x / W) * Math.PI * 2.2 + 0.5) * 0.05;
       return {
         x,
-        w: 0.9 + rand() * 1.5, // razor thin glowing white threads
-        h: 48 + rand() * 145,
-        startY: H * (0.88 + rand() * 0.48),
-        travelY: H * (1.35 + rand() * 0.72),
-        delay: Math.max(0, 0.04 + rand() * 0.28 + wavePhase),
-        dur: 0.36 + rand() * 0.26,
-        alpha: 0.65 + rand() * 0.35,
+        w: 0.8 + rand() * 1.55, // razor thin glowing white threads
+        h: 46 + rand() * 155,
+        startY: H * (0.84 + rand() * 0.54),
+        travelY: H * (1.35 + rand() * 0.76),
+        delay: Math.max(0, 0.03 + rand() * 0.29 + wavePhase),
+        dur: 0.35 + rand() * 0.28,
+        alpha: 0.62 + rand() * 0.38,
+        heroGlow: i % 5 === 0, // GPU-friendly outer bloom on select hero streaks
       };
     });
 
     // Sparkles rising gently inside the wave
-    const waveSparkles = Array.from({ length: 24 }, () => ({
-      x: W * (0.05 + rand() * 0.9),
-      startY: H * (0.35 + rand() * 0.55),
-      rise: 55 + rand() * 90,
-      size: 4.5 + rand() * 7.5,
-      delay: 0.14 + rand() * 0.32,
-      dur: 0.28 + rand() * 0.2,
+    const waveSparkles = Array.from({ length: wavePreset.sparkles }, () => ({
+      x: W * (0.04 + rand() * 0.92),
+      startY: H * (0.32 + rand() * 0.58),
+      rise: 55 + rand() * 98,
+      size: 4 + rand() * 7.5,
+      delay: 0.12 + rand() * 0.34,
+      dur: 0.28 + rand() * 0.22,
     }));
 
     // Aurora columns & streaks for "vertical-aurora" fallback mode
@@ -438,27 +500,28 @@ function TransitionCanvasOverlay({
       const t = Math.min(1, (now - start) / durationMs);
       ctx.clearRect(0, 0, W, H);
 
-      if (variant === "video-wave") {
+      if (isWaveVariant(variant)) {
         // Swap page cleanly underneath right as the upward flowing wave crest washes through mid-screen (t ≈ 0.34)
         if (t >= 0.34 && !swapCalledRef.current) {
           swapCalledRef.current = true;
           onMidpointSwap();
         }
 
-        // Smooth smoky wave wash band moving Bottom -> Top (no opaque full-screen static slab!)
+        // Smooth smoky wave wash band moving Bottom -> Top (scaled by density tier)
         const waveFrontY = H * (1.15 - t * 1.48);
-        const bandTop = waveFrontY - H * 0.22;
-        const bandBot = waveFrontY + H * 0.22;
+        const bandTop = waveFrontY - H * 0.24;
+        const bandBot = waveFrontY + H * 0.24;
 
         // Soft misty horizon haze following ONLY the rising wave band
         const waveStrength = t < 0.14 ? t / 0.14 : t < 0.58 ? 1 : Math.max(0, 1 - (t - 0.58) / 0.25);
         if (waveStrength > 0.01) {
           const bandGrad = ctx.createLinearGradient(0, bandTop, 0, bandBot);
           const midColor = paletteMode === "universe-tint" ? `${ar},${ag},${ab}` : "116,122,146";
+          const vp = wavePreset.veilPeak;
           bandGrad.addColorStop(0, "rgba(18,20,30,0)");
-          bandGrad.addColorStop(0.32, `rgba(22,25,38,${0.56 * waveStrength})`);
-          bandGrad.addColorStop(0.5, `rgba(${midColor},${0.28 * waveStrength})`);
-          bandGrad.addColorStop(0.72, `rgba(18,20,30,${0.62 * waveStrength})`);
+          bandGrad.addColorStop(0.32, `rgba(22,25,38,${vp * 0.9 * waveStrength})`);
+          bandGrad.addColorStop(0.5, `rgba(${midColor},${vp * 0.45 * waveStrength})`);
+          bandGrad.addColorStop(0.72, `rgba(18,20,30,${vp * waveStrength})`);
           bandGrad.addColorStop(1, "rgba(18,20,30,0)");
           ctx.fillStyle = bandGrad;
           ctx.fillRect(0, Math.max(0, bandTop), W, Math.max(0, bandBot - bandTop));
@@ -497,8 +560,8 @@ function TransitionCanvasOverlay({
           wGrad.addColorStop(0.18, `rgba(255,255,255,${envAlpha})`);
           wGrad.addColorStop(0.55, `rgba(255,255,255,${envAlpha * 0.72})`);
           wGrad.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.shadowColor = "rgba(255,255,255,0.9)";
-          ctx.shadowBlur = 6;
+          ctx.shadowColor = "rgba(255,255,255,0.92)";
+          ctx.shadowBlur = th.heroGlow ? 8 : 0;
           ctx.fillStyle = wGrad;
           ctx.fillRect(th.x, curY, th.w, th.h);
         }
@@ -652,7 +715,7 @@ export function TransitionLabClient() {
   const [pendingSlot, setPendingSlot] = useState<StarSlotKey>("c");
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const [variant, setVariant] = useState<TransitionVariant>("video-wave");
+  const [variant, setVariant] = useState<TransitionVariant>("video-wave-dense");
   const [paletteMode, setPaletteMode] = useState<TransitionPaletteMode>("exact-video");
   const [speed, setSpeed] = useState<TransitionSpeed>("exact");
 
@@ -828,15 +891,17 @@ export function TransitionLabClient() {
             </div>
           </div>
 
-          {/* All 5 Transition Variants Selector */}
+          {/* All 7 Transition Variants Selector */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {(
               [
-                { id: "video-wave", label: "1. تدفق خطوط جراي وأبيض للأعلى (زي الفيديو)" },
-                { id: "vertical-aurora", label: "2. أعمدة الشفق والنجوم + إطار" },
-                { id: "tactical-grid", label: "3. شبكة المربعات التكتيكية" },
-                { id: "scan-curtain", label: "4. ستارة المسح الأفقية" },
-                { id: "diagonal-dissolve", label: "5. الانتشار القطري" },
+                { id: "video-wave", label: "1. موجة الفيديو (كثافة أصلية)" },
+                { id: "video-wave-dense", label: "2. موجة خطوط كثيفة (High Density)" },
+                { id: "video-wave-ultra", label: "3. موجة فائقة الكثافة (Ultra Density)" },
+                { id: "vertical-aurora", label: "4. أعمدة الشفق والنجوم + إطار" },
+                { id: "tactical-grid", label: "5. شبكة المربعات التكتيكية" },
+                { id: "scan-curtain", label: "6. ستارة المسح الأفقية" },
+                { id: "diagonal-dissolve", label: "7. الانتشار القطري" },
               ] as const
             ).map((opt) => (
               <button
