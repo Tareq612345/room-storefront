@@ -18,6 +18,7 @@ import {
   RA_GLYPHS,
   RA_LEFT_TRACK_DASHES,
   RA_LEFT_TRACK_VIEWBOX,
+  RA_MORPHED_STARS,
   RA_RIGHT_TRACK_DASHES,
   RA_RIGHT_TRACK_VIEWBOX,
   RA_STAR_FILL_SILHOUETTES,
@@ -45,7 +46,7 @@ const ACCENT_PRESETS = [
   { id: "silver", label: "Pure Silver", hex: "#cbd5e1" },
 ] as const;
 
-type SectionFilter = "all" | "ra-exact" | "ornate-shapes";
+type SectionFilter = "all" | "morphed" | "ra-exact" | "ornate-shapes";
 type GlitterDensity = "medium" | "rich";
 type LabEffectMode =
   | "nova-burst"
@@ -150,6 +151,25 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Blend chosen hue toward silver-white for luminous pastel rim & dash highlights */
+function blendWithWhite(hex: string, whiteRatio: number): string {
+  const clean = hex.replace("#", "").trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean.padEnd(6, "0").slice(0, 6);
+  const r = parseInt(full.slice(0, 2), 16) || 139;
+  const g = parseInt(full.slice(2, 4), 16) || 110;
+  const b = parseInt(full.slice(4, 6), 16) || 255;
+  const nr = Math.round(r + (248 - r) * whiteRatio);
+  const ng = Math.round(g + (250 - g) * whiteRatio);
+  const nb = Math.round(b + (255 - b) * whiteRatio);
+  return `rgb(${nr}, ${ng}, ${nb})`;
+}
+
 const RELATIVE_GLITTER_SPECKS: ReadonlyArray<{ dx: number; dy: number; r: number; star?: boolean }> = [
   { dx: 0, dy: -0.46, r: 1.45, star: true },
   { dx: 0.22, dy: -0.22, r: 1.15, star: true },
@@ -221,10 +241,14 @@ function CyberDashTrack({
   side,
   viewBox,
   segments,
+  activeTintHex,
+  tintReach = "none",
 }: {
   side: "left" | "right";
   viewBox: string;
   segments: readonly DashSegment[];
+  activeTintHex?: string;
+  tintReach?: "none" | "near" | "strong";
 }) {
   const uid = useId().replace(/:/g, "");
   const gradId = `lab-fade-${side}-${uid}`;
@@ -252,19 +276,29 @@ function CyberDashTrack({
           </mask>
         </defs>
         <g mask={`url(#${maskId})`}>
-          {segments.map(([x1, x2, y], idx) => (
-            <line
-              key={idx}
-              x1={x1}
-              y1={y}
-              x2={x2}
-              y2={y}
-              stroke="#ffffff"
-              strokeWidth="1.2"
-              strokeLinecap="butt"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+          {segments.map(([x1, x2, y], idx) => {
+            const nearStar = side === "left" ? x2 > 220 : x1 < 1140;
+            const veryClose = side === "left" ? x2 > 330 : x1 < 1030;
+            const colored =
+              Boolean(activeTintHex) &&
+              tintReach !== "none" &&
+              ((tintReach === "strong" && ((nearStar && idx % 2 === 0) || (veryClose && idx % 3 !== 1))) ||
+                (tintReach === "near" && veryClose && idx % 2 === 0));
+            return (
+              <line
+                key={idx}
+                x1={x1}
+                y1={y}
+                x2={x2}
+                y2={y}
+                stroke={colored && activeTintHex ? activeTintHex : "#ffffff"}
+                strokeOpacity={colored ? 0.95 : 1}
+                strokeWidth={colored ? "1.65" : "1.2"}
+                strokeLinecap="butt"
+                vectorEffect="non-scaling-stroke"
+              />
+            );
+          })}
         </g>
       </svg>
     </div>
@@ -312,6 +346,361 @@ function LabUniverseGlyph({
       <circle cx="12" cy="12" r="8" />
       <path d="M12 4a8 8 0 0 0 0 16M4 12h16M7 7.5c3 1.5 7 1.5 10 0M7 16.5c3-1.5 7-1.5 10 0" />
     </svg>
+  );
+}
+
+/* ---------- FEATURED: Morphed RA.ai Star Border + 4 Protrusions + Cosmic Sky + Always-Silver Ring ---------- */
+function MorphedHeaderExperiment({
+  nodes,
+  accentHex,
+  glitterDensity,
+}: {
+  nodes: LabUniverseNode[];
+  accentHex: string;
+  glitterDensity: GlitterDensity;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const [activeSlot, setActiveSlot] = useState<StarSlotKey>("s1");
+  const [playNonce, setPlayNonce] = useState<number>(1);
+  const [settled, setSettled] = useState<boolean>(true);
+
+  const handleTrigger = useCallback((slot: StarSlotKey) => {
+    setActiveSlot(slot);
+    setPlayNonce((n) => n + 1);
+    setSettled(false);
+  }, []);
+
+  useEffect(() => {
+    if (settled) return;
+    const t = window.setTimeout(() => setSettled(true), 520);
+    return () => window.clearTimeout(t);
+  }, [settled, playNonce]);
+
+  const slotNodes: Record<Exclude<StarSlotKey, "c">, LabUniverseNode> =
+    nodes.length >= 4
+      ? { s1: nodes[0]!, s2: nodes[1]!, s4: nodes[2]!, s5: nodes[3]! }
+      : nodes.length === 3
+        ? { s1: nodes[2]!, s2: nodes[0]!, s4: nodes[1]!, s5: nodes[2]! }
+        : {
+            s1: nodes[0] ?? { id: "f1", slug: "anime", name: "Anime", iconPngUrl: null },
+            s2: nodes[1] ?? { id: "f2", slug: "cars", name: "Cars", iconPngUrl: null },
+            s4: nodes[2] ?? { id: "f3", slug: "gaming", name: "Gaming", iconPngUrl: null },
+            s5: nodes[0] ?? { id: "f4", slug: "anime", name: "Anime", iconPngUrl: null },
+          };
+
+  const activeMeta = RA_STAR_META[activeSlot];
+  const morphed = RA_MORPHED_STARS[activeSlot];
+
+  // Lighter silver-infused edge colors ("الحواف اللي برا هتكون باللون المختار بس أخف أكن فيه لمعة فضي")
+  const lightSilverEdge = blendWithWhite(accentHex, 0.54);
+  const tipHighlightEdge = blendWithWhite(accentHex, 0.78);
+  const faintRingTint = blendWithWhite(accentHex, 0.82);
+
+  // Connected dash line illumination for S1 (left), S5 (right), S2/S4/C
+  const leftReach =
+    activeSlot === "s1" ? "strong" : activeSlot === "s2" || activeSlot === "c" ? "near" : "none";
+  const rightReach =
+    activeSlot === "s5" ? "strong" : activeSlot === "s4" || activeSlot === "c" ? "near" : "none";
+
+  const specks = glitterDensity === "rich" ? RELATIVE_GLITTER_SPECKS : RELATIVE_GLITTER_SPECKS.slice(0, 10);
+
+  const ringGradId = `mr-ring-${uid}`;
+  const rimGradId = `mr-rim-${uid}`;
+  const cosmicBgId = `mr-sky-${uid}`;
+  const innerClipId = `mr-inclip-${uid}`;
+  const openMaskId = `mr-openmask-${uid}`;
+
+  const originStyle: React.CSSProperties = {
+    transformOrigin: `${activeMeta.cx}px ${activeMeta.cy}px`,
+  };
+
+  // Ring & corner sparkle angles (45, 135, 225, 315 deg) around (cx, cy)
+  const r1 = morphed.ringRadius;
+  const r2 = morphed.ringRadius * 0.84;
+  const cornerSparkPts = [45, 135, 225, 315].map((deg) => {
+    const rad = (deg * Math.PI) / 180;
+    return {
+      x: activeMeta.cx + Math.cos(rad) * r1,
+      y: activeMeta.cy + Math.sin(rad) * r1,
+    };
+  });
+
+  // Delicate cosmic lightning/nebula hairline veins inside dark inner void
+  const veinScale = Math.min(activeMeta.rx, activeMeta.ry) / 61.8;
+  const cx = activeMeta.cx;
+  const cy = activeMeta.cy;
+  const vein1 = `M ${cx - 22 * veinScale} ${cy - 4 * veinScale} L ${cx - 14 * veinScale} ${cy + 5 * veinScale} L ${cx - 19 * veinScale} ${cy + 14 * veinScale} L ${cx - 11 * veinScale} ${cy + 20 * veinScale}`;
+  const vein2 = `M ${cx + 16 * veinScale} ${cy - 18 * veinScale} L ${cx + 21 * veinScale} ${cy - 9 * veinScale} L ${cx + 14 * veinScale} ${cy + 2 * veinScale}`;
+
+  return (
+    <section className="border-y-2 border-white/20 bg-[#040309] py-7">
+      <div className="mx-auto mb-3 flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4">
+        <div dir="rtl" className="text-right">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className="rounded-full px-3 py-0.5 text-xs font-bold"
+              style={{ backgroundColor: hexToRgba(accentHex, 0.25), color: lightSilverEdge }}
+            >
+              ★ التصميم الجديد المدمج على الشريط الرئيسي RA.ai
+            </span>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                settled
+                  ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-300"
+                  : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+              }`}
+            >
+              {settled ? "ثابت تماماً (0% حركة)" : "جاري التحول..."}
+            </span>
+          </div>
+          <h2 className="mt-1.5 text-base font-bold text-white sm:text-lg">
+            تحول حدود نجمة RA.ai (تخن ورفع + 4 بروزات بين الرؤوس + قلب كوني داكن بتطعيمة خفيفة + دائرة فضية خلفية + تلوين خطوط الشريط الجانبية)
+          </h2>
+          <p className="mt-0.5 text-xs text-white/65">
+            اضغط على أي نجمة (خاصة الأولى شمالاً أو يميناً لترى اتصالها وتلوين خطوط الشريط الخارجي!) — عند الاستقرار تتوقف تماماً بدون حركة مستمرة.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleTrigger(activeSlot)}
+          className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-white/45 hover:bg-white/15"
+        >
+          إعادة التحول ↻
+        </button>
+      </div>
+
+      <div className="relative w-full overflow-hidden py-3">
+        <div className="flex h-[116px] min-[480px]:h-[148px] sm:h-[184px] md:h-[224px] lg:h-[258px] xl:h-[280px] w-full items-center justify-center">
+          <CyberDashTrack
+            side="left"
+            viewBox={RA_LEFT_TRACK_VIEWBOX}
+            segments={RA_LEFT_TRACK_DASHES}
+            activeTintHex={lightSilverEdge}
+            tintReach={leftReach}
+          />
+
+          <div className="relative h-full aspect-[530/215] shrink-0 select-none">
+            <svg viewBox={RA_CENTER_VIEWBOX} className="block h-full w-full pointer-events-none" fill="none" aria-hidden="true">
+              <defs>
+                {/* Element #3 Behind Star: Always Luminous Gleaming Silver with subtle tint touches */}
+                <linearGradient id={ringGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+                  <stop offset="35%" stopColor="#e2e8f0" stopOpacity="0.92" />
+                  <stop offset="68%" stopColor={faintRingTint} stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.96" />
+                </linearGradient>
+
+                {/* Sculpted Morphed Border: Lighter Chosen Color blended with Silver Gloss */}
+                <linearGradient id={rimGradId} x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stopColor={tipHighlightEdge} />
+                  <stop offset="45%" stopColor={lightSilverEdge} />
+                  <stop offset="75%" stopColor={blendWithWhite(accentHex, 0.35)} />
+                  <stop offset="100%" stopColor={tipHighlightEdge} />
+                </linearGradient>
+
+                {/* Dark Abyssal Cosmic Sky Interior + subtle tint near perimeter rim */}
+                <radialGradient id={cosmicBgId} cx="50%" cy="50%" r="58%">
+                  <stop offset="0%" stopColor="#090714" stopOpacity="0.98" />
+                  <stop offset="62%" stopColor="#130f26" stopOpacity="0.98" />
+                  <stop offset="100%" stopColor={hexToRgba(accentHex, 0.34)} stopOpacity="0.96" />
+                </radialGradient>
+
+                <clipPath id={innerClipId}>
+                  <path d={morphed.innerPath} />
+                </clipPath>
+
+                {/* Soft fade mask on open ends of S1/S5 so sky & border flow naturally out toward track lines */}
+                <linearGradient id={openMaskId} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor={activeSlot === "s1" ? "black" : "white"} />
+                  <stop offset="4.5%" stopColor="white" />
+                  <stop offset="95.5%" stopColor="white" />
+                  <stop offset="100%" stopColor={activeSlot === "s5" ? "black" : "white"} />
+                </linearGradient>
+                <mask id={`${openMaskId}-box`}>
+                  <rect x="420" y="70" width="530" height="215" fill={`url(#${openMaskId})`} />
+                </mask>
+              </defs>
+
+              {/* LAYER 1: BASE UNTOUCHED RA.ai 5 STARS + INTERLOCK DASHES */}
+              <path d={RA_STAR_PATHS.outerLeftStroke} stroke="#ffffff" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+              <path d={RA_STAR_PATHS.outerRightStroke} stroke="#ffffff" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+              <path d={RA_STAR_PATHS.innerLeft} fill="#ffffff" fillRule="evenodd" />
+              <path d={RA_STAR_PATHS.centerOuter} fill="#ffffff" fillRule="evenodd" />
+              <path d={RA_STAR_PATHS.centerInner} fill="#ffffff" fillRule="evenodd" />
+              <path d={RA_STAR_PATHS.innerRight} fill="#ffffff" fillRule="evenodd" />
+
+              {RA_CENTER_INTERLOCK_DASHES.map(([x1, x2, y], idx) => {
+                const isLeftDash = x2 < 460;
+                const isRightDash = x1 > 910;
+                const activeConn =
+                  (isLeftDash && leftReach !== "none" && idx % 2 === 0) ||
+                  (isRightDash && rightReach !== "none" && idx % 2 === 0);
+                return (
+                  <line
+                    key={idx}
+                    x1={x1}
+                    y1={y}
+                    x2={x2}
+                    y2={y}
+                    stroke={activeConn ? lightSilverEdge : "#ffffff"}
+                    strokeWidth={activeConn ? "1.65" : "1.2"}
+                    strokeLinecap="butt"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+
+              {/* LAYER 2 (BEHIND ACTIVE STAR): Element #3 Always-Gleaming Silver Astrolabe Circle + Arcane Notches + 4 Corner Stars */}
+              <g
+                key={`ring-${activeSlot}-${playNonce}`}
+                style={{
+                  ...originStyle,
+                  animation: "raRingPopOnce 460ms cubic-bezier(0.22,1,0.36,1) forwards",
+                  filter: `drop-shadow(0 0 8px ${hexToRgba(accentHex, 0.35)}) drop-shadow(0 0 4px rgba(255,255,255,0.65))`,
+                }}
+              >
+                <circle cx={cx} cy={cy} r={r1} stroke={`url(#${ringGradId})`} strokeWidth="2.1" />
+                <circle cx={cx} cy={cy} r={r2} stroke="#ffffff" strokeOpacity="0.6" strokeWidth="0.85" />
+                {/* Subtle arcane silver filigree arcs etched between inner & outer rings */}
+                <path
+                  d={`M ${cx - r1 * 0.65} ${cy - r1 * 0.56} Q ${cx - r1 * 0.45} ${cy - r1 * 0.72} ${cx - r1 * 0.25} ${cy - r1 * 0.80} M ${cx + r1 * 0.25} ${cy - r1 * 0.80} Q ${cx + r1 * 0.45} ${cy - r1 * 0.72} ${cx + r1 * 0.65} ${cy - r1 * 0.56}`}
+                  stroke="#ffffff"
+                  strokeOpacity="0.72"
+                  strokeWidth="0.95"
+                />
+                <path
+                  d={`M ${cx - r1 * 0.65} ${cy + r1 * 0.56} Q ${cx - r1 * 0.45} ${cy + r1 * 0.72} ${cx - r1 * 0.25} ${cy + r1 * 0.80} M ${cx + r1 * 0.25} ${cy + r1 * 0.80} Q ${cx + r1 * 0.45} ${cy + r1 * 0.72} ${cx + r1 * 0.65} ${cy + r1 * 0.56}`}
+                  stroke="#ffffff"
+                  strokeOpacity="0.72"
+                  strokeWidth="0.95"
+                />
+                {/* 4 Silver diagonal micro-stars sitting cleanly on the back circle */}
+                {cornerSparkPts.map((pt, idx) => {
+                  const s = 4.5 * veinScale;
+                  return (
+                    <path
+                      key={idx}
+                      d={`M ${pt.x} ${pt.y - s} C ${pt.x + s * 0.16} ${pt.y - s * 0.16}, ${pt.x + s * 0.16} ${pt.y - s * 0.16}, ${pt.x + s} ${pt.y} C ${pt.x + s * 0.16} ${pt.y + s * 0.16}, ${pt.x + s * 0.16} ${pt.y + s * 0.16}, ${pt.x} ${pt.y + s} C ${pt.x - s * 0.16} ${pt.y + s * 0.16}, ${pt.x - s * 0.16} ${pt.y + s * 0.16}, ${pt.x - s} ${pt.y} C ${pt.x - s * 0.16} ${pt.y - s * 0.16}, ${pt.x - s * 0.16} ${pt.y - s * 0.16}, ${pt.x} ${pt.y - s} Z`}
+                      fill="#ffffff"
+                      fillOpacity="0.95"
+                    />
+                  );
+                })}
+              </g>
+
+              {/* LAYER 3 (TRANSFORMED CLICKED STAR): Sculpted Variable Border + 4 Protrusions + Cosmic Sky Interior */}
+              <g
+                key={`morph-${activeSlot}-${playNonce}`}
+                mask={activeSlot === "s1" || activeSlot === "s5" ? `url(#${openMaskId}-box)` : undefined}
+                style={{
+                  ...originStyle,
+                  animation: "raFillBloomOnce 420ms cubic-bezier(0.22,1,0.36,1) forwards",
+                }}
+              >
+                {/* Sculpted outer metallic border (light silver-tinted accent glow) */}
+                <path
+                  d={morphed.outerPath}
+                  fill={`url(#${rimGradId})`}
+                  stroke="#ffffff"
+                  strokeOpacity="0.75"
+                  strokeWidth="0.7"
+                  style={{ filter: `drop-shadow(0 0 8px ${hexToRgba(accentHex, 0.55)})` }}
+                />
+
+                {/* Inner dark cosmic abyssal nebula cutout */}
+                <g clipPath={`url(#${innerClipId})`}>
+                  <path d={morphed.innerPath} fill={`url(#${cosmicBgId})`} />
+
+                  {/* Faint inner color mist edge glow ("تطعيمة لون خفيفة فالشكل اللي جوا") */}
+                  <path
+                    d={morphed.innerPath}
+                    fill="none"
+                    stroke={accentHex}
+                    strokeOpacity="0.32"
+                    strokeWidth="5.5"
+                  />
+
+                  {/* Delicate cosmic hairline veins + subtle mist wisps */}
+                  <path d={vein1} stroke={faintRingTint} strokeOpacity="0.52" strokeWidth="0.8" />
+                  <path d={vein2} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+
+                  {/* Crisp tiny white 4-point pinpoint stars + fine cosmic dust */}
+                  {specks.map((sp, i) => {
+                    const sx = cx + sp.dx * activeMeta.rx;
+                    const sy = cy + sp.dy * activeMeta.ry;
+                    if (sp.star) {
+                      const s = sp.r * 1.9;
+                      return (
+                        <path
+                          key={i}
+                          d={`M ${sx} ${sy - s} C ${sx + s * 0.14} ${sy - s * 0.14}, ${sx + s * 0.14} ${sy - s * 0.14}, ${sx + s} ${sy} C ${sx + s * 0.14} ${sy + s * 0.14}, ${sx + s * 0.14} ${sy + s * 0.14}, ${sx} ${sy + s} C ${sx - s * 0.14} ${sy + s * 0.14}, ${sx - s * 0.14} ${sy + s * 0.14}, ${sx - s} ${sy} C ${sx - s * 0.14} ${sy - s * 0.14}, ${sx - s * 0.14} ${sy - s * 0.14}, ${sx} ${sy - s} Z`}
+                          fill="#ffffff"
+                          fillOpacity="0.9"
+                        />
+                      );
+                    }
+                    return <circle key={i} cx={sx} cy={sy} r={sp.r * 0.72} fill="#e2e8f0" fillOpacity="0.72" />;
+                  })}
+                </g>
+
+                {/* If center star active, draw crisp inner nested star & RM clearly above cosmic sky */}
+                {activeSlot === "c" ? (
+                  <path d={RA_STAR_PATHS.centerInner} fill="#ffffff" fillOpacity="0.88" fillRule="evenodd" />
+                ) : null}
+              </g>
+
+              {/* LAYER 4: One-shot silver-accent shockwave burst fading cleanly out */}
+              <path
+                key={`shock-${activeSlot}-${playNonce}`}
+                d={morphed.outerPath}
+                stroke={tipHighlightEdge}
+                strokeWidth="2.1"
+                style={{ ...originStyle, animation: "raStarWaveOnce 480ms cubic-bezier(0.22,1,0.36,1) forwards" }}
+              />
+
+              {/* Crisp serif R & M stay cleanly readable */}
+              <path d={RA_GLYPHS.R} fill="#ffffff" fillRule="evenodd" />
+              <path d={RA_GLYPHS.M} fill="#ffffff" fillRule="evenodd" />
+            </svg>
+
+            <button
+              type="button"
+              onClick={() => handleTrigger("c")}
+              aria-label="ROOM Center Star"
+              className="absolute left-1/2 top-1/2 z-10 h-[76%] w-[18%] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+            />
+
+            {(["s1", "s2", "s4", "s5"] as const).map((slotKey) => {
+              const node = slotNodes[slotKey];
+              const meta = RA_STAR_META[slotKey];
+              const isActive = activeSlot === slotKey;
+              return (
+                <button
+                  key={slotKey}
+                  type="button"
+                  onClick={() => handleTrigger(slotKey)}
+                  title={node.name}
+                  aria-label={node.name}
+                  style={{ left: meta.leftPct }}
+                  className="group absolute top-1/2 z-10 flex h-10 w-10 sm:h-14 sm:w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+                >
+                  <LabUniverseGlyph slug={node.slug} iconPngUrl={node.iconPngUrl} isActive={isActive} />
+                </button>
+              );
+            })}
+          </div>
+
+          <CyberDashTrack
+            side="right"
+            viewBox={RA_RIGHT_TRACK_VIEWBOX}
+            segments={RA_RIGHT_TRACK_DASHES}
+            activeTintHex={lightSilverEdge}
+            tintReach={rightReach}
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -836,6 +1225,7 @@ export function AnimationsLabClient() {
         @keyframes labBracketLockOnce { 0% { transform: scale(1.28); opacity: 0.15; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes labPrismSweepOnce { 0% { transform: translateX(-120%) rotate(25deg); opacity: 0; } 35% { opacity: 0.85; } 100% { transform: translateX(150%) rotate(25deg); opacity: 0; } }
         @keyframes labCornerBurstOnce { 0% { transform: scale(0.45); opacity: 0.95; } 100% { transform: scale(1.16); opacity: 1; } }
+        @keyframes raRingPopOnce { 0% { transform: scale(0.76); opacity: 0; } 70% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes labNeedleFlareOnce { 0% { transform: scaleY(0.55); opacity: 0.3; } 60% { transform: scaleY(1.12); opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
         @keyframes labReticleClampOnce { 0% { transform: scale(1.36); opacity: 0.1; } 65% { transform: scale(0.95); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
       `}</style>
@@ -865,8 +1255,9 @@ export function AnimationsLabClient() {
             <div className="flex flex-wrap items-center gap-2">
               {(
                 [
-                  { id: "all", label: "عرض الكل (10)" },
-                  { id: "ra-exact", label: "هيدر RA الأصلي فقط (5)" },
+                  { id: "all", label: "عرض الكل (11)" },
+                  { id: "morphed", label: "★ النجمة المتحولة الجديدة" },
+                  { id: "ra-exact", label: "تجارب الجليتار القديمة (5)" },
                   { id: "ornate-shapes", label: "الأشكال المنقوشة القديمة (5)" },
                 ] as const
               ).map((tab) => (
@@ -938,6 +1329,15 @@ export function AnimationsLabClient() {
       </header>
 
       <main className="space-y-4 py-4">
+        {/* FEATURED: New Morphed RA.ai Star Design (Variable Rim + 4 Spurs + Dark Cosmic Interior + Always-Silver Ring + Dash Track Tint) */}
+        {sectionFilter === "all" || sectionFilter === "morphed" ? (
+          <MorphedHeaderExperiment
+            nodes={nodes}
+            accentHex={customHex}
+            glitterDensity={glitterDensity}
+          />
+        ) : null}
+
         {/* SECTION A: Exact RA.ai 5-Star Header Experiments */}
         {sectionFilter === "all" || sectionFilter === "ra-exact"
           ? RA_PROPOSALS.map((prop) => (

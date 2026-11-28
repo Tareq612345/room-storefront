@@ -173,6 +173,78 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
+function createGrayRibbonSprite(r: number, g: number, b: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 128;
+  const x = c.getContext("2d");
+  if (x) {
+    const gr = x.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, `rgba(${r},${g},${b},0)`);
+    gr.addColorStop(0.34, `rgba(${r},${g},${b},1)`);
+    gr.addColorStop(0.68, `rgba(${r},${g},${b},0.92)`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 4, 128);
+  }
+  return c;
+}
+
+function createWhiteThreadSprite(withGlow: boolean): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = withGlow ? 14 : 4;
+  c.height = 128;
+  const x = c.getContext("2d");
+  if (x) {
+    if (withGlow) {
+      const hg = x.createLinearGradient(0, 0, 14, 0);
+      hg.addColorStop(0, "rgba(255,255,255,0)");
+      hg.addColorStop(0.38, "rgba(255,255,255,0.45)");
+      hg.addColorStop(0.5, "rgba(255,255,255,1)");
+      hg.addColorStop(0.62, "rgba(255,255,255,0.45)");
+      hg.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = hg;
+      x.fillRect(0, 0, 14, 128);
+    } else {
+      x.fillStyle = "#ffffff";
+      x.fillRect(1, 0, 2, 128);
+    }
+    x.globalCompositeOperation = "destination-in";
+    const vg = x.createLinearGradient(0, 0, 0, 128);
+    vg.addColorStop(0, "rgba(255,255,255,0)");
+    vg.addColorStop(0.18, "rgba(255,255,255,1)");
+    vg.addColorStop(0.58, "rgba(255,255,255,0.72)");
+    vg.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = vg;
+    x.fillRect(0, 0, c.width, 128);
+  }
+  return c;
+}
+
+function createSparkleSprite(): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = 48;
+  c.height = 48;
+  const x = c.getContext("2d");
+  if (x) {
+    const cx = 24;
+    const cy = 24;
+    const rad = 16;
+    x.shadowColor = "rgba(255,255,255,0.95)";
+    x.shadowBlur = 7;
+    x.fillStyle = "#ffffff";
+    x.beginPath();
+    x.moveTo(cx, cy - rad);
+    x.bezierCurveTo(cx, cy - rad * 0.17, cx + rad * 0.17, cy, cx + rad, cy);
+    x.bezierCurveTo(cx + rad * 0.17, cy, cx, cy + rad * 0.17, cx, cy + rad);
+    x.bezierCurveTo(cx, cy + rad * 0.17, cx - rad * 0.17, cy, cx - rad, cy);
+    x.bezierCurveTo(cx - rad * 0.17, cy, cx, cy - rad * 0.17, cx, cy - rad);
+    x.closePath();
+    x.fill();
+  }
+  return c;
+}
+
 function cellHash(col: number, row: number, seed: number): number {
   const n = Math.sin(col * 127.1 + row * 311.7 + seed * 74.7) * 43758.5453123;
   return n - Math.floor(n);
@@ -314,7 +386,8 @@ function TransitionCanvasOverlay({
     if (!ctx) return;
 
     swapCalledRef.current = false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR at 1.25 on heavy full-viewport overlays so Ultra density runs smoothly at 60fps
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const W = window.innerWidth;
     const H = window.innerHeight;
     canvas.width = Math.floor(W * dpr);
@@ -322,6 +395,17 @@ function TransitionCanvasOverlay({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const [ar, ag, ab] = hexToRgb(accentHex);
+
+    // Pre-bake offscreen sprite canvases ONCE per transition (eliminates 600+ per-frame gradient/shadowBlur stalls!)
+    const graySprites = [
+      createGrayRibbonSprite(118, 124, 148),
+      createGrayRibbonSprite(154, 160, 184),
+      createGrayRibbonSprite(82, 86, 108),
+      createGrayRibbonSprite(ar, ag, ab),
+    ];
+    const whitePlainSprite = createWhiteThreadSprite(false);
+    const whiteGlowSprite = createWhiteThreadSprite(true);
+    const sparkleSprite = createSparkleSprite();
 
     let seed = 8841;
     const rand = () => {
@@ -336,14 +420,14 @@ function TransitionCanvasOverlay({
       const x = (i / numGrayRibbons) * W + (rand() - 0.5) * 26;
       const wavePhase = Math.sin((x / W) * Math.PI * 2.2 + 0.5) * 0.06;
       const shade = rand();
-      const rgb: [number, number, number] =
+      const spriteIdx =
         paletteMode === "universe-tint" && shade > 0.62
-          ? [ar, ag, ab]
+          ? 3
           : shade < 0.35
-            ? [118, 124, 148] // smoky slate gray
+            ? 0
             : shade < 0.7
-              ? [154, 160, 184] // soft cool silver gray
-              : [82, 86, 108]; // deeper neutral charcoal gray
+              ? 1
+              : 2;
       return {
         x,
         w: wavePreset.ribbonMinW + rand() * wavePreset.ribbonSpanW,
@@ -353,7 +437,7 @@ function TransitionCanvasOverlay({
         delay: Math.max(0, 0.015 + rand() * 0.25 + wavePhase),
         dur: 0.42 + rand() * 0.28,
         alpha: wavePreset.grayAlphaMin + rand() * wavePreset.grayAlphaSpan,
-        rgb,
+        spriteIdx,
       };
     });
 
@@ -527,7 +611,8 @@ function TransitionCanvasOverlay({
           ctx.fillRect(0, Math.max(0, bandTop), W, Math.max(0, bandBot - bandTop));
         }
 
-        // Upward-Flowing Translucent GRAY Vertical Ribbons (منها الجراي بتتدفق لفوق زي الموجة)
+        // Upward-Flowing Translucent GRAY Vertical Ribbons via zero-allocation sprite blitting
+        ctx.save();
         for (const rib of grayRibbons) {
           const lt = (t - rib.delay) / rib.dur;
           if (lt < 0 || lt > 1) continue;
@@ -536,18 +621,11 @@ function TransitionCanvasOverlay({
           const envAlpha = Math.sin(lt * Math.PI) * rib.alpha;
           if (envAlpha <= 0.005) continue;
 
-          const [rr, rg, rb] = rib.rgb;
-          const rGrad = ctx.createLinearGradient(rib.x, curY, rib.x, curY + rib.h);
-          rGrad.addColorStop(0, `rgba(${rr},${rg},${rb},0)`);
-          rGrad.addColorStop(0.35, `rgba(${rr},${rg},${rb},${envAlpha})`);
-          rGrad.addColorStop(0.65, `rgba(${rr},${rg},${rb},${envAlpha * 0.9})`);
-          rGrad.addColorStop(1, `rgba(${rr},${rg},${rb},0)`);
-          ctx.fillStyle = rGrad;
-          ctx.fillRect(rib.x, curY, rib.w, rib.h);
+          ctx.globalAlpha = envAlpha;
+          ctx.drawImage(graySprites[rib.spriteIdx]!, rib.x, curY, rib.w, rib.h);
         }
 
-        // Razor-Thin Bright Glowing WHITE Upward Lines (ومنها الأبيض الرفيع اللامع)
-        ctx.save();
+        // Razor-Thin Bright Glowing WHITE Upward Lines via zero-blur sprite blitting
         for (const th of whiteThreads) {
           const lt = (t - th.delay) / th.dur;
           if (lt < 0 || lt > 1) continue;
@@ -555,25 +633,25 @@ function TransitionCanvasOverlay({
           const envAlpha = Math.sin(lt * Math.PI) * th.alpha;
           if (envAlpha <= 0.01) continue;
 
-          const wGrad = ctx.createLinearGradient(th.x, curY, th.x, curY + th.h);
-          wGrad.addColorStop(0, "rgba(255,255,255,0)");
-          wGrad.addColorStop(0.18, `rgba(255,255,255,${envAlpha})`);
-          wGrad.addColorStop(0.55, `rgba(255,255,255,${envAlpha * 0.72})`);
-          wGrad.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.shadowColor = "rgba(255,255,255,0.92)";
-          ctx.shadowBlur = th.heroGlow ? 8 : 0;
-          ctx.fillStyle = wGrad;
-          ctx.fillRect(th.x, curY, th.w, th.h);
+          ctx.globalAlpha = envAlpha;
+          if (th.heroGlow) {
+            ctx.drawImage(whiteGlowSprite, th.x - th.w * 2.5, curY, th.w * 6, th.h);
+          } else {
+            ctx.drawImage(whitePlainSprite, th.x, curY, Math.max(1.5, th.w), th.h);
+          }
         }
-        ctx.restore();
 
-        // Crisp 4-point white sparkles drifting upward inside the wave
+        // Crisp 4-point white sparkles via cached sprite
         for (const sp of waveSparkles) {
           const lt = (t - sp.delay) / sp.dur;
           if (lt < 0 || lt > 1) continue;
           const pulse = Math.sin(lt * Math.PI);
-          drawFourPointStar(sp.x, sp.startY - sp.rise * lt, sp.size * (0.45 + 0.65 * pulse), pulse);
+          const drawSz = sp.size * (0.45 + 0.65 * pulse) * 3.0;
+          const cy = sp.startY - sp.rise * lt;
+          ctx.globalAlpha = pulse;
+          ctx.drawImage(sparkleSprite, sp.x - drawSz * 0.5, cy - drawSz * 0.5, drawSz, drawSz);
         }
+        ctx.restore();
 
         // Crisp closing white perimeter flash & top diamond crest (F39..F50)
         drawWhiteFrameLock(t, 0.68);
