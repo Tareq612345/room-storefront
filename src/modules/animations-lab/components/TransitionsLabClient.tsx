@@ -567,7 +567,13 @@ export function TransitionsLabClient() {
                 href="/lab/"
                 className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
               >
-                ← العودة لمعمل النجوم (/lab)
+                ← معمل النجوم (/lab)
+              </Link>
+              <Link
+                href="/lab/transition/"
+                className="rounded-full border border-white/25 bg-white/10 px-3 py-0.5 text-[11px] font-semibold text-white/90 transition hover:border-white/50"
+              >
+                ▦ معمل موجة الفيديو (/lab/transition)
               </Link>
             </div>
             <h1 className="mt-1.5 text-lg font-bold sm:text-xl">
