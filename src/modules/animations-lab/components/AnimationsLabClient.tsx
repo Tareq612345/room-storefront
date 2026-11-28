@@ -24,6 +24,7 @@ import {
   type DashSegment,
   type StarSlotKey,
 } from "@modules/universes/components/raVectorData";
+import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
 
 interface LabUniverseNode {
@@ -858,9 +859,17 @@ export function AnimationsLabClient() {
       <header className="border-b border-white/10 bg-[#090812]/95 px-4 py-5">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div dir="rtl" className="text-right">
-            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-0.5 text-[11px] font-semibold text-white/80">
-              معمل تجارب منفصل تماماً عن المتجر · /lab
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3 py-0.5 text-[11px] font-semibold text-white/80">
+                معمل تجارب منفصل تماماً عن المتجر · /lab
+              </span>
+              <Link
+                href="/lab/transitions/"
+                className="inline-flex items-center rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
+              >
+                معمل انتقالات ملء الشاشة (/lab/transitions) →
+              </Link>
+            </div>
             <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               تجربة نفس هيدر الـ 5 نجوم بالظبط: ضغطة تعبي النجمة FILL بالفضي واللون + انفجار جنشن
             </h1>
