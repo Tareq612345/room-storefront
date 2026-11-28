@@ -1,6 +1,6 @@
 /**
  * @file src/modules/universes/components/UniverseStarHeader.tsx
- * @purpose Primary RM 4-point star header synced live with the isolated Universe Data Manager (@modules/universe-organizer).
+ * @purpose Primary RM 5-star horizon header built pixel-accurately from RA.ai vector coordinates and synced with Universe Data Manager.
  */
 
 "use client";
@@ -13,6 +13,17 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { UniverseDTO } from "../schema";
+import {
+  RA_CENTER_INTERLOCK_DASHES,
+  RA_CENTER_VIEWBOX,
+  RA_GLYPHS,
+  RA_LEFT_TRACK_DASHES,
+  RA_LEFT_TRACK_VIEWBOX,
+  RA_RIGHT_TRACK_DASHES,
+  RA_RIGHT_TRACK_VIEWBOX,
+  RA_STAR_PATHS,
+  type DashSegment,
+} from "./raVectorData";
 
 interface UniverseStarHeaderProps {
   universes: UniverseDTO[];
@@ -33,148 +44,24 @@ interface HeaderNode {
   iconPngUrl: string | null;
 }
 
-function buildTaperedFourPointStarPath(
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  bOut = 0.34,
-  bIn = 0.275
-): string {
-  const outer = [
-    `M ${cx} ${cy - ry}`,
-    `C ${cx} ${cy - bOut * ry}, ${cx + bOut * rx} ${cy}, ${cx + rx} ${cy}`,
-    `C ${cx + bOut * rx} ${cy}, ${cx} ${cy + bOut * ry}, ${cx} ${cy + ry}`,
-    `C ${cx} ${cy + bOut * ry}, ${cx - bOut * rx} ${cy}, ${cx - rx} ${cy}`,
-    `C ${cx - bOut * rx} ${cy}, ${cx} ${cy - bOut * ry}, ${cx} ${cy - ry}`,
-    "Z",
-  ].join(" ");
-
-  const inner = [
-    `M ${cx} ${cy - ry}`,
-    `C ${cx} ${cy - bIn * ry}, ${cx - bIn * rx} ${cy}, ${cx - rx} ${cy}`,
-    `C ${cx - bIn * rx} ${cy}, ${cx} ${cy + bIn * ry}, ${cx} ${cy + ry}`,
-    `C ${cx} ${cy + bIn * ry}, ${cx + bIn * rx} ${cy}, ${cx + rx} ${cy}`,
-    `C ${cx + bIn * rx} ${cy}, ${cx} ${cy - bIn * ry}, ${cx} ${cy - ry}`,
-    "Z",
-  ].join(" ");
-
-  return `${outer} ${inner}`;
-}
-
-// 5-row staggered speed-dash segments in a 0..300 x 0..200 coordinate system (centerline y = 100).
-// Left track flows from x=0 (screen left edge) directly into S1's left tip at x=300.
-const TRACK_ROWS: Array<{
-  y: number;
-  width: number;
-  opacity: number;
-  segments: ReadonlyArray<readonly [number, number]>;
-}> = [
-  {
-    y: 86,
-    width: 0.9,
-    opacity: 0.72,
-    segments: [
-      [14, 17],
-      [28, 36],
-      [48, 52],
-      [64, 79],
-      [90, 95],
-      [106, 128],
-      [139, 145],
-      [158, 176],
-      [187, 193],
-      [204, 224],
-      [234, 244],
-      [254, 274],
-    ],
-  },
-  {
-    y: 93,
-    width: 1.0,
-    opacity: 0.88,
-    segments: [
-      [6, 11],
-      [20, 32],
-      [42, 46],
-      [56, 76],
-      [86, 102],
-      [112, 117],
-      [127, 151],
-      [161, 166],
-      [176, 198],
-      [208, 214],
-      [224, 250],
-      [260, 286],
-    ],
-  },
-  {
-    y: 100,
-    width: 1.25,
-    opacity: 1,
-    segments: [
-      [0, 6],
-      [12, 24],
-      [32, 37],
-      [46, 68],
-      [78, 84],
-      [94, 122],
-      [132, 138],
-      [148, 180],
-      [190, 197],
-      [207, 242],
-      [251, 258],
-      [266, 300],
-    ],
-  },
-  {
-    y: 107,
-    width: 1.0,
-    opacity: 0.88,
-    segments: [
-      [8, 13],
-      [23, 35],
-      [45, 58],
-      [68, 74],
-      [84, 108],
-      [118, 124],
-      [134, 159],
-      [169, 184],
-      [194, 200],
-      [210, 238],
-      [248, 256],
-      [264, 286],
-    ],
-  },
-  {
-    y: 114,
-    width: 0.9,
-    opacity: 0.72,
-    segments: [
-      [18, 22],
-      [33, 43],
-      [54, 59],
-      [70, 88],
-      [99, 104],
-      [115, 134],
-      [146, 152],
-      [164, 185],
-      [196, 202],
-      [213, 232],
-      [242, 251],
-      [260, 274],
-    ],
-  },
-];
-
-function CyberDashTrack({ side }: { side: "left" | "right" }) {
-  const gradId = side === "left" ? "rm-track-fade-left" : "rm-track-fade-right";
-  const maskId = side === "left" ? "rm-track-mask-left" : "rm-track-mask-right";
+function CyberDashTrack({
+  side,
+  viewBox,
+  segments,
+}: {
+  side: "left" | "right";
+  viewBox: string;
+  segments: readonly DashSegment[];
+}) {
+  const gradId = `ra-fade-${side}`;
+  const maskId = `ra-mask-${side}`;
+  const maskX = side === "left" ? 0 : 950;
+  const maskWidth = side === "left" ? 420 : 419.872;
 
   return (
     <div className="relative h-full flex-1 min-w-0 select-none" aria-hidden="true">
       <svg
-        viewBox="0 0 300 200"
+        viewBox={viewBox}
         preserveAspectRatio="none"
         className="block h-full w-full"
         fill="none"
@@ -187,36 +74,35 @@ function CyberDashTrack({ side }: { side: "left" | "right" }) {
             x2={side === "left" ? "100%" : "0%"}
             y2="0%"
           >
-            <stop offset="0%" stopColor="white" stopOpacity="0.28" />
-            <stop offset="10%" stopColor="white" stopOpacity="0.92" />
+            <stop offset="0%" stopColor="white" stopOpacity="0.35" />
+            <stop offset="8%" stopColor="white" stopOpacity="1" />
             <stop offset="100%" stopColor="white" stopOpacity="1" />
           </linearGradient>
           <mask id={maskId}>
-            <rect x="0" y="0" width="300" height="200" fill={`url(#${gradId})`} />
+            <rect
+              x={maskX}
+              y="70"
+              width={maskWidth}
+              height="215"
+              fill={`url(#${gradId})`}
+            />
           </mask>
         </defs>
 
         <g mask={`url(#${maskId})`}>
-          {TRACK_ROWS.map((row) =>
-            row.segments.map(([s, e], idx) => {
-              const x1 = side === "left" ? s : 300 - e;
-              const x2 = side === "left" ? e : 300 - s;
-              return (
-                <line
-                  key={`${row.y}-${idx}`}
-                  x1={x1}
-                  y1={row.y}
-                  x2={x2}
-                  y2={row.y}
-                  stroke="#ffffff"
-                  strokeOpacity={row.opacity}
-                  strokeWidth={row.width}
-                  strokeLinecap="butt"
-                  vectorEffect="non-scaling-stroke"
-                />
-              );
-            })
-          )}
+          {segments.map(([x1, x2, y], idx) => (
+            <line
+              key={idx}
+              x1={x1}
+              y1={y}
+              x2={x2}
+              y2={y}
+              stroke="#ffffff"
+              strokeWidth="1.2"
+              strokeLinecap="butt"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
         </g>
       </svg>
     </div>
@@ -232,16 +118,19 @@ function UniverseGlyph({
   iconPngUrl: string | null;
   isActive?: boolean;
 }) {
-  const glowClass = isActive
-    ? "drop-shadow-[0_0_10px_rgba(255,255,255,0.8)] scale-110"
+  const stateClass = isActive
+    ? "drop-shadow-[0_0_10px_rgba(255,255,255,0.85)] scale-110 opacity-100"
     : "opacity-95 group-hover:opacity-100 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.55)]";
+
+  const sizeClass =
+    "h-4 w-4 min-[480px]:h-5 min-[480px]:w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 lg:h-8 lg:w-8 xl:h-9 xl:w-9 transition-all duration-300";
 
   if (iconPngUrl) {
     return (
       <img
         src={iconPngUrl}
         alt=""
-        className={`h-4 w-4 min-[480px]:h-5 min-[480px]:w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 lg:h-8 lg:w-8 object-contain transition-all duration-300 ${glowClass}`}
+        className={`${sizeClass} object-contain ${stateClass}`}
       />
     );
   }
@@ -249,7 +138,7 @@ function UniverseGlyph({
     return (
       <svg
         viewBox="0 0 24 24"
-        className={`h-4 w-4 min-[480px]:h-5 min-[480px]:w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 lg:h-8 lg:w-8 text-white transition-all duration-300 ${glowClass}`}
+        className={`${sizeClass} text-white ${stateClass}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -265,7 +154,7 @@ function UniverseGlyph({
     return (
       <svg
         viewBox="0 0 24 24"
-        className={`h-4 w-4 min-[480px]:h-5 min-[480px]:w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 lg:h-8 lg:w-8 text-white transition-all duration-300 ${glowClass}`}
+        className={`${sizeClass} text-white ${stateClass}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
@@ -278,7 +167,7 @@ function UniverseGlyph({
   return (
     <svg
       viewBox="0 0 24 24"
-      className={`h-4 w-4 min-[480px]:h-5 min-[480px]:w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 lg:h-8 lg:w-8 text-white transition-all duration-300 ${glowClass}`}
+      className={`${sizeClass} text-white ${stateClass}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
@@ -368,81 +257,101 @@ export function UniverseStarHeader({
             ? [nodes[0] ?? null, nodes[0] ?? null, nodes[0] ?? null, nodes[0] ?? null]
             : [null, null, null, null];
 
+  // Exact RA.ai vertical star-needle horizontal centers inside viewBox="420 70 530 215":
+  // S1 needle x=473.74 (10.14%), S2 needle x=561.31 (26.66%), S4 needle x=808.56 (73.31%), S5 needle x=896.13 (89.84%)
   const flankingSlots = [
-    { key: "s1", leftPct: "10.4%", node: slotNodes[0] ?? null },
-    { key: "s2", leftPct: "28.8%", node: slotNodes[1] ?? null },
-    { key: "s4", leftPct: "71.2%", node: slotNodes[2] ?? null },
-    { key: "s5", leftPct: "89.6%", node: slotNodes[3] ?? null },
+    { key: "s1", leftPct: "10.14%", node: slotNodes[0] ?? null },
+    { key: "s2", leftPct: "26.66%", node: slotNodes[1] ?? null },
+    { key: "s4", leftPct: "73.31%", node: slotNodes[2] ?? null },
+    { key: "s5", leftPct: "89.84%", node: slotNodes[3] ?? null },
   ];
-
-  const outerLeftStar = buildTaperedFourPointStarPath(52, 100, 52, 58, 0.33, 0.26);
-  const innerLeftStar = buildTaperedFourPointStarPath(144, 100, 55, 63, 0.33, 0.26);
-  const centerOuterStar = buildTaperedFourPointStarPath(250, 100, 64, 95, 0.34, 0.27);
-  const centerInnerStar = buildTaperedFourPointStarPath(250, 100, 28, 35, 0.31, 0.235);
-  const innerRightStar = buildTaperedFourPointStarPath(356, 100, 55, 63, 0.33, 0.26);
-  const outerRightStar = buildTaperedFourPointStarPath(448, 100, 52, 58, 0.33, 0.26);
 
   return (
     <section
       aria-label="ROOM Universes Navigation"
-      className="relative w-full overflow-hidden pt-12 pb-4 sm:pt-8 sm:pb-6"
+      className="relative w-full overflow-hidden pt-10 pb-3 sm:pt-7 sm:pb-5"
     >
-      <div className="flex h-[96px] min-[480px]:h-[118px] sm:h-[144px] md:h-[172px] lg:h-[196px] w-full items-center justify-center">
-        <CyberDashTrack side="left" />
+      <div className="flex h-[112px] min-[480px]:h-[142px] sm:h-[176px] md:h-[214px] lg:h-[246px] xl:h-[268px] w-full items-center justify-center">
+        <CyberDashTrack
+          side="left"
+          viewBox={RA_LEFT_TRACK_VIEWBOX}
+          segments={RA_LEFT_TRACK_DASHES}
+        />
 
-        {/* Unified Edge-Linked 5-Star Constellation + Nested Inner Star + Serif R/M */}
-        <div className="relative h-full aspect-[5/2] shrink-0 select-none">
+        {/* Exact RA.ai 5-Star Constellation + Concentric Inner Star + Adobe Arabic R/M Vector Outlines */}
+        <div className="relative h-full aspect-[530/215] shrink-0 select-none">
           <svg
-            viewBox="0 0 500 200"
+            viewBox={RA_CENTER_VIEWBOX}
             className="block h-full w-full pointer-events-none"
             fill="none"
             aria-hidden="true"
           >
-            {/* 4 Flanking Stars + Center Outer & Concentric Inner Star */}
-            <path d={outerLeftStar} fill="#ffffff" fillRule="evenodd" />
-            <path d={innerLeftStar} fill="#ffffff" fillRule="evenodd" />
-            <path d={centerOuterStar} fill="#ffffff" fillRule="evenodd" />
-            <path d={centerInnerStar} fill="#ffffff" fillRule="evenodd" />
-            <path d={innerRightStar} fill="#ffffff" fillRule="evenodd" />
-            <path d={outerRightStar} fill="#ffffff" fillRule="evenodd" />
+            {/* Outer-left & outer-right open-mouthed stroked stars from RA.ai */}
+            <path
+              d={RA_STAR_PATHS.outerLeftStroke}
+              stroke="#ffffff"
+              strokeWidth="1.2"
+              strokeLinecap="butt"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={RA_STAR_PATHS.outerRightStroke}
+              stroke="#ffffff"
+              strokeWidth="1.2"
+              strokeLinecap="butt"
+              vectorEffect="non-scaling-stroke"
+            />
 
-            {/* Crisp serif R (top-left outside center curve) & M (bottom-right outside center curve) */}
-            <text
-              x="190"
-              y="66"
-              textAnchor="middle"
+            {/* Filled hollow stars (inner flanking + giant center + concentric nested center) */}
+            <path
+              d={RA_STAR_PATHS.innerLeft}
               fill="#ffffff"
-              fontSize="35"
-              fontWeight="500"
-              style={{
-                fontFamily: 'var(--font-cinzel), Georgia, "Times New Roman", serif',
-              }}
-            >
-              R
-            </text>
-            <text
-              x="312"
-              y="162"
-              textAnchor="middle"
+              fillRule="evenodd"
+            />
+            <path
+              d={RA_STAR_PATHS.centerOuter}
               fill="#ffffff"
-              fontSize="35"
-              fontWeight="500"
-              style={{
-                fontFamily: 'var(--font-cinzel), Georgia, "Times New Roman", serif',
-              }}
-            >
-              M
-            </text>
+              fillRule="evenodd"
+            />
+            <path
+              d={RA_STAR_PATHS.centerInner}
+              fill="#ffffff"
+              fillRule="evenodd"
+            />
+            <path
+              d={RA_STAR_PATHS.innerRight}
+              fill="#ffffff"
+              fillRule="evenodd"
+            />
+
+            {/* Interlocking horizontal speed-dashes inside S1/S5 mouths */}
+            {RA_CENTER_INTERLOCK_DASHES.map(([x1, x2, y], idx) => (
+              <line
+                key={idx}
+                x1={x1}
+                y1={y}
+                x2={x2}
+                y2={y}
+                stroke="#ffffff"
+                strokeWidth="1.2"
+                strokeLinecap="butt"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+
+            {/* Exact CFF vector outlines of R and M from Adobe Arabic Regular in RA.ai */}
+            <path d={RA_GLYPHS.R} fill="#ffffff" fillRule="evenodd" />
+            <path d={RA_GLYPHS.M} fill="#ffffff" fillRule="evenodd" />
           </svg>
 
           {/* Center Star Home Hitbox */}
           <Link
             href="/"
             aria-label="ROOM Home"
-            className="absolute left-1/2 top-1/2 z-10 h-[72%] w-[18%] -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+            className="absolute left-1/2 top-1/2 z-10 h-[76%] w-[18%] -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
           />
 
-          {/* 4 Flanking Universe Icon Nodes (Zero Circular Border — Floating Crisp White Icons) */}
+          {/* 4 Flanking Universe Icon Nodes Centered in Exact Star Coordinates */}
           {flankingSlots.map((slot) => {
             if (!slot.node) {
               return null;
@@ -467,7 +376,11 @@ export function UniverseStarHeader({
           })}
         </div>
 
-        <CyberDashTrack side="right" />
+        <CyberDashTrack
+          side="right"
+          viewBox={RA_RIGHT_TRACK_VIEWBOX}
+          segments={RA_RIGHT_TRACK_DASHES}
+        />
       </div>
     </section>
   );
