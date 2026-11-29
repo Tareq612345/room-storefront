@@ -1,9 +1,11 @@
 /**
  * @file src/modules/animations-lab/components/UniverseShapesLabSection.tsx
  * @purpose New Lab Category ("شكل اليونيفيرس بالرئيسية"):
- *   5 Unified Cosmic / Big-Star / Galactic Homepage Universe Card alternatives with ZERO rectangular boxes.
- *   All cards share one iconic sculptural silhouette per proposal, differentiated immediately by color,
- *   and feature calm subtle continuous ambient CSS animations.
+ *   5 Unified Abyssal Spatial Rift & Deep Cosmic Void Portal proposals inspired by dimensional space-tear aesthetics:
+ *   - No boxy rectangle cards; transparent canvas integration
+ *   - Deep dark-violet obsidian cosmic depths inside + distant star clusters + receding inward perspective layers
+ *   - Silver & subtle prismatic/universe-colored rim highlights so changing ONLY color dramatically differentiates worlds
+ *   - Ultra-light 60fps GPU-composited animations (0 blur-3xl, 0 per-frame drop-shadow filters)
  */
 
 "use client";
@@ -22,7 +24,7 @@ export interface LabShapeUniverseItem {
 
 type ConcreteShapeId = Exclude<UniverseShapeOption, "all">;
 
-const SHAPE_PROPOSALS: ReadonlyArray<{
+const RIFT_PROPOSALS: ReadonlyArray<{
   id: ConcreteShapeId;
   index: number;
   title: string;
@@ -31,55 +33,60 @@ const SHAPE_PROPOSALS: ReadonlyArray<{
   shapeSummary: string;
 }> = [
   {
-    id: "nova-star",
+    id: "abyss-rift",
     index: 1,
-    title: "اقتراح 1: النجمة السماوية الكبرى (Celestial Nova Star)",
-    badge: "نجمة عملاقة بدون صندوق",
-    motionSummary: "نبض هالة هادئ + دوران بطيء جداً (30 ثانية) لحلقة الأفق خلف النجمة.",
-    shapeSummary: "نجمة كبرى موحّدة لكل اليونيفيرسز بإطار فضي متدرج بلون كل عالم، والقلب كوني داكن يتشكل بمجرد تغيير اللون.",
+    title: "اقتراح 1: الشق الفضائي الكوني (Dimensional Abyss Rift — روح الصورة)",
+    badge: "شق بُعدي + عمق بنفسجي",
+    motionSummary: "انجراف ناعم للخطوط الرأسية والوميض النجمي (GPU خفيف 60fps).",
+    shapeSummary:
+      "تمزّق متقاطع حاد في الفضاء بحواف زجاجية فضية وقزحية ولون العالم، يكشف من الداخل فراغاً كونياً داكناً بنفسجياً بطبقات عمق متداخلة للداخل.",
   },
   {
-    id: "galaxy-vortex",
+    id: "cosmic-vortex-rift",
     index: 2,
-    title: "اقتراح 2: الدوامة المجرية الحلزونية (Galactic Spiral Vortex)",
-    badge: "مجرة تدور بنعومة",
-    motionSummary: "دوران مستمر هادئ لأذرع المجرة (26 ثانية) وعكس دوران لحزام الغبار النجمي.",
-    shapeSummary: "شكل مجري انسيابي مفتوح بدون أي حدود مربعة؛ تغيير اللون يلوّن سُدم المجرة والنواة فوراً.",
+    title: "اقتراح 2: شق المجرة الحلزونية العميقة (Cosmic Whirlpool Fracture)",
+    badge: "شق يكشف مجرة تدور بالداخل",
+    motionSummary: "دوران بطيء جداً (28 ثانية) لأذرع المجرة خلف الشق الكوني فقط.",
+    shapeSummary:
+      "فجوة فضائية ممزقة تطل مباشرة على أذرع مجرة حلزونية بنفسجية داكنة مع تطعيمة لون العالم وحبيبات غبار نجمي ساحب للداخل.",
   },
   {
-    id: "orbital-portal",
+    id: "singularity-tunnel",
     index: 3,
-    title: "اقتراح 3: بوابة المذنّب والمدار المائل (Tilted Orbital Portal)",
-    badge: "حلقات كوكبية 3D",
-    motionSummary: "تنفّس ضوئي ناعم للبوابة وحركة دائرية هادئة لقمرين صغيرين على المدار المائل.",
-    shapeSummary: "نجم مركزي تعبر حوله حلقات كوكبية مائلة بتوقيع فضي ولون العالم المختار فقط.",
+    title: "اقتراح 3: نفق العمق اللانهائي (Inward Portal Tunnel)",
+    badge: "إحساس دخول حقيقي للداخل",
+    motionSummary: "تدفق طبقات عمق متتابعة تسحب النظر للداخل باستمرار وهدوء.",
+    shapeSummary:
+      "بوابة بُعدية تحتوي 5 طبقات عمق متتالية تنكمش بنعومة نحو نقطة سحيقة مضيئة في المركز، تحسسك أن هناك عالماً بالداخل ينتظرك.",
   },
   {
-    id: "prism-star",
+    id: "horizon-slash",
     index: 4,
-    title: "اقتراح 4: الجوهرة النجمية الثمانية (Faceted Octagram Star)",
-    badge: "تداخل نجمتين متبلورتين",
-    motionSummary: "تمايل طفيف مستمر للنجمة الخلفية (±6 درجات ببطء) مع بريق داخلي متناوب.",
-    shapeSummary: "نجمتان متداخلتان تعطيان هيبة مجرية واضحة مع واجهة موحّدة تتبدل شخصيتها باللون فقط.",
+    title: "اقتراح 4: تمزّق الأفق والخيوط الصاعدة (Prismatic Horizon Tear)",
+    badge: "شق أفقي + خيوط ضوء صاعدة",
+    motionSummary: "خيوط ضوئية رفيعة تتصاعد بهدوء عبر الشق الكوني (بدون ثقل).",
+    shapeSummary:
+      "شق أفقي مائل واسع كأنه يفتح ستار الفضاء عن سديم بنفسجي داكن ونجوم دقيقة متصلة بروح موجة الانتقال.",
   },
   {
-    id: "astrolabe-crest",
+    id: "void-eclipse",
     index: 5,
-    title: "اقتراح 5: نجمة البوصلة الفضية (Astrolabe Constellation Crest)",
-    badge: "نجمة معلّقة بأهلة فضية",
-    motionSummary: "طفو رأسي خفيف مستمر + توهّج متتابع للنجوم الجانبية الأربعة.",
-    shapeSummary: "تصميم مجرّي جامع بين النجمة والأهلة الفضية المتصلة بروح شريط الهيدر نفسه.",
+    title: "اقتراح 5: كسوف الفراغ المجرّي (Abyssal Eclipse Aperture)",
+    badge: "انكسار فراغ داكن",
+    motionSummary: "انجراف هادئ لشظايا المدار وبريق خافت على حواف الكسوف.",
+    shapeSummary:
+      "نواة ظلام كوني ينفتح فيها شرخ متوهج بلون العالم الممزوج بالفضي والبنفسجي الداكن كأنها بوابة في الفضاء العميق.",
   },
 ];
 
-const SHAPE_COLOR_PALETTES: ReadonlyArray<{
+const RIFT_COLOR_PALETTES: ReadonlyArray<{
   label: string;
   colors: [string, string, string];
 }> = [
-  { label: "ألوان المتجر الافتراضية", colors: ["#d92323", "#6366f1", "#c94b99"] },
-  { label: "نيون سماوي / بنفسجي / ذهبي", colors: ["#06b6d4", "#a855f7", "#eab308"] },
-  { label: "زمردي / ناري / وردي", colors: ["#10b981", "#f97316", "#ec4899"] },
-  { label: "فضي جليدي متدرج", colors: ["#94a3b8", "#38bdf8", "#e2e8f0"] },
+  { label: "أحمر / نيلي / بنفسجي (المتجر)", colors: ["#e11d48", "#6366f1", "#a855f7"] },
+  { label: "أزرق قزحي / بنفسجي / وردي", colors: ["#38bdf8", "#8b5cf6", "#ec4899"] },
+  { label: "ذهبي / بنفسجي عميق / سماوي", colors: ["#eab308", "#7c3aed", "#22d3ee"] },
+  { label: "زمردي / ناري / كرستال", colors: ["#10b981", "#f43f5e", "#cbd5e1"] },
 ];
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -92,8 +99,8 @@ function hexToRgba(hex: string, alpha: number): string {
           .join("")
       : clean.padEnd(6, "0").slice(0, 6);
   const r = Number.parseInt(full.slice(0, 2), 16) || 139;
-  const g = Number.parseInt(full.slice(2, 4), 16) || 110;
-  const b = Number.parseInt(full.slice(4, 6), 16) || 255;
+  const g = Number.parseInt(full.slice(2, 4), 16) || 92;
+  const b = Number.parseInt(full.slice(4, 6), 16) || 246;
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
@@ -107,30 +114,45 @@ function blendWhite(hex: string, ratio: number): string {
           .join("")
       : clean.padEnd(6, "0").slice(0, 6);
   const r = Number.parseInt(full.slice(0, 2), 16) || 139;
-  const g = Number.parseInt(full.slice(2, 4), 16) || 110;
-  const b = Number.parseInt(full.slice(4, 6), 16) || 255;
+  const g = Number.parseInt(full.slice(2, 4), 16) || 92;
+  const b = Number.parseInt(full.slice(4, 6), 16) || 246;
   const nr = Math.round(r + (248 - r) * ratio);
   const ng = Math.round(g + (250 - g) * ratio);
   const nb = Math.round(b + (255 - b) * ratio);
   return `rgb(${nr}, ${ng}, ${nb})`;
 }
 
-function CosmicUniverseGlyph({
+// Sharp 4-point pinpoint star path helper
+function fourPointPath(cx: number, cy: number, s: number): string {
+  const k = s * 0.16;
+  return `M ${cx} ${cy - s} C ${cx + k} ${cy - k}, ${cx + k} ${cy - k}, ${cx + s} ${cy} C ${cx + k} ${cy + k}, ${cx + k} ${cy + k}, ${cx} ${cy + s} C ${cx - k} ${cy + k}, ${cx - k} ${cy + k}, ${cx - s} ${cy} C ${cx - k} ${cy - k}, ${cx - k} ${cy - k}, ${cx} ${cy - s} Z`;
+}
+
+// Dimensional cross-rift path (sharp vertical needle + torn central aperture like the uploaded image)
+const ABYSS_RIFT_PATH =
+  "M 140 8 L 143 84 L 154 114 L 182 128 L 266 135 L 182 142 L 154 156 L 143 186 L 140 262 L 137 186 L 126 156 L 98 142 L 14 135 L 98 128 L 126 114 L 137 84 Z";
+
+// Deeper cosmic fracture mouth opening wider for inner vortex visibility
+const VORTEX_RIFT_PATH =
+  "M 140 16 C 149 62, 168 88, 198 98 L 182 120 C 194 126, 224 131, 260 135 C 224 139, 194 144, 182 150 L 198 172 C 168 182, 149 208, 140 254 C 131 208, 112 182, 82 172 L 98 150 C 86 144, 56 139, 20 135 C 56 131, 86 126, 98 120 L 82 98 C 112 88, 131 62, 140 16 Z";
+
+// Horizontal lightning spatial fissure for Horizon Slash
+const HORIZON_TEAR_PATH =
+  "M 14 135 L 74 123 L 104 94 L 140 108 L 178 86 L 204 120 L 266 135 L 204 150 L 176 184 L 140 164 L 102 180 L 74 148 Z";
+
+function AbyssUniverseGlyph({
   slug,
   iconPngUrl,
-  accentHex,
 }: {
   slug: string;
   iconPngUrl: string | null;
-  accentHex: string;
 }) {
   if (iconPngUrl) {
     return (
       <img
         src={iconPngUrl}
         alt=""
-        className="h-12 w-12 object-contain transition-transform duration-500 group-hover:scale-110"
-        style={{ filter: `drop-shadow(0 0 12px ${hexToRgba(accentHex, 0.75)})` }}
+        className="h-9 w-9 object-contain opacity-95 transition-transform duration-500 group-hover:scale-110"
       />
     );
   }
@@ -138,11 +160,10 @@ function CosmicUniverseGlyph({
     return (
       <svg
         viewBox="0 0 24 24"
-        className="h-11 w-11 text-white transition-transform duration-500 group-hover:scale-110"
+        className="h-8 w-8 text-white/95 transition-transform duration-500 group-hover:scale-110"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"
-        style={{ filter: `drop-shadow(0 0 10px ${hexToRgba(accentHex, 0.75)})` }}
       >
         <path d="M5 14l1.5-4.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 14" />
         <rect x="3" y="14" width="18" height="4" rx="1.5" />
@@ -155,11 +176,10 @@ function CosmicUniverseGlyph({
     return (
       <svg
         viewBox="0 0 24 24"
-        className="h-11 w-11 text-white transition-transform duration-500 group-hover:scale-110"
+        className="h-8 w-8 text-white/95 transition-transform duration-500 group-hover:scale-110"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"
-        style={{ filter: `drop-shadow(0 0 10px ${hexToRgba(accentHex, 0.75)})` }}
       >
         <path d="M6 11h4M8 9v4M15.5 11.5h.01M17.5 10.5h.01" strokeLinecap="round" />
         <path d="M4.5 16.5L6 9.5A3 3 0 0 1 8.9 7h6.2A3 3 0 0 1 18 9.5l1.5 7a2 2 0 0 1-3.3 1.7L14 16h-4l-2.2 2.2a2 2 0 0 1-3.3-1.7Z" />
@@ -169,11 +189,10 @@ function CosmicUniverseGlyph({
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-11 w-11 text-white transition-transform duration-500 group-hover:scale-110"
+      className="h-8 w-8 text-white/95 transition-transform duration-500 group-hover:scale-110"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.7"
-      style={{ filter: `drop-shadow(0 0 10px ${hexToRgba(accentHex, 0.75)})` }}
     >
       <circle cx="12" cy="12" r="8" />
       <path d="M12 4a8 8 0 0 0 0 16M4 12h16M7 7.5c3 1.5 7 1.5 10 0M7 16.5c3-1.5 7-1.5 10 0" />
@@ -182,9 +201,10 @@ function CosmicUniverseGlyph({
 }
 
 /**
- * Renders any of the 5 boxless unified cosmic silhouettes for one Universe.
+ * Lightweight 60fps Abyssal Spatial Rift & Deep Cosmic Void Portal card.
+ * ZERO blur-3xl and ZERO per-frame SVG drop-shadow filters.
  */
-function CosmicUniverseEmblemCard({
+function AbyssRiftPortalCard({
   shapeId,
   universe,
   motionPaused,
@@ -195,335 +215,406 @@ function CosmicUniverseEmblemCard({
 }) {
   const uid = useId().replace(/:/g, "");
   const c = universe.accentHex;
-  const lightEdge = blendWhite(c, 0.52);
-  const brightTip = blendWhite(c, 0.78);
-  const auraGlow = hexToRgba(c, 0.34);
+  const lightEdge = blendWhite(c, 0.56);
+  const brightSilver = blendWhite(c, 0.84);
 
   return (
     <div
-      className={`group relative flex flex-col items-center justify-between py-4 transition-transform duration-500 hover:-translate-y-2 ${
-        motionPaused ? "ushape-paused" : ""
+      className={`group relative flex flex-col items-center justify-between py-3 transition-transform duration-500 hover:-translate-y-1.5 ${
+        motionPaused ? "rift-paused" : ""
       }`}
     >
-      {/* Boxless Ambient Nebula Glow Directly on Canvas */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[42%] h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-95"
-        style={{
-          background: `radial-gradient(circle, ${hexToRgba(c, 0.36)} 0%, ${hexToRgba(c, 0.08)} 55%, transparent 75%)`,
-          animation: "uShapeBreathe 5.4s ease-in-out infinite",
-        }}
-      />
-
-      {/* Sculpted Giant Star / Galactic Vector Container */}
-      <div
-        className="relative flex h-[270px] w-[270px] items-center justify-center sm:h-[290px] sm:w-[290px]"
-        style={
-          shapeId === "astrolabe-crest"
-            ? { animation: "uShapeFloat 5.6s ease-in-out infinite" }
-            : undefined
-        }
-      >
+      <div className="relative h-[275px] w-[280px] sm:h-[290px] sm:w-[295px]">
         <svg
-          viewBox="0 0 260 260"
+          viewBox="0 0 280 270"
           className="h-full w-full overflow-visible"
           fill="none"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id={`rim-${uid}`} x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stopColor={brightTip} />
-              <stop offset="50%" stopColor={lightEdge} />
-              <stop offset="100%" stopColor={c} />
+            {/* Pre-feathered soft dark-violet & accent ambient nebula halo (0 blur filters!) */}
+            <radialGradient id={`halo-${uid}`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={c} stopOpacity="0.34" />
+              <stop offset="34%" stopColor="#3b1d78" stopOpacity="0.28" />
+              <stop offset="68%" stopColor="#120829" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#04020a" stopOpacity="0" />
+            </radialGradient>
+
+            {/* Abyssal dark-violet + deep void depth fill inside torn rift */}
+            <radialGradient id={`void-${uid}`} cx="50%" cy="50%" r="54%">
+              <stop offset="0%" stopColor="#020106" stopOpacity="0.99" />
+              <stop offset="44%" stopColor="#0c051e" stopOpacity="0.98" />
+              <stop offset="76%" stopColor="#1e0d42" stopOpacity="0.96" />
+              <stop offset="100%" stopColor={hexToRgba(c, 0.55)} stopOpacity="0.95" />
+            </radialGradient>
+
+            {/* Iridescent chromatic prismatic rim gradient mimicking light refraction on rift edges */}
+            <linearGradient id={`prism-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+              <stop offset="22%" stopColor="#bae6fd" stopOpacity="0.9" />
+              <stop offset="48%" stopColor={lightEdge} stopOpacity="0.95" />
+              <stop offset="72%" stopColor="#f5d0fe" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.96" />
             </linearGradient>
-            <radialGradient id={`core-${uid}`} cx="50%" cy="48%" r="54%">
-              <stop offset="0%" stopColor={hexToRgba(c, 0.28)} />
-              <stop offset="52%" stopColor="#120c22" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#05030a" stopOpacity="0.98" />
-            </radialGradient>
-            <radialGradient id={`gal-${uid}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="28%" stopColor={brightTip} stopOpacity="0.72" />
-              <stop offset="62%" stopColor={c} stopOpacity="0.34" />
-              <stop offset="100%" stopColor={c} stopOpacity="0" />
-            </radialGradient>
+
+            {/* Vertical light thread streak gradient */}
+            <linearGradient id={`thread-${uid}`} x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor={c} stopOpacity="0" />
+              <stop offset="45%" stopColor={brightSilver} stopOpacity="0.72" />
+              <stop offset="85%" stopColor="#ffffff" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+
+            <clipPath id={`clip-abyss-${uid}`}>
+              <path d={ABYSS_RIFT_PATH} />
+            </clipPath>
+            <clipPath id={`clip-vortex-${uid}`}>
+              <path d={VORTEX_RIFT_PATH} />
+            </clipPath>
+            <clipPath id={`clip-horizon-${uid}`}>
+              <path d={HORIZON_TEAR_PATH} />
+            </clipPath>
+            <clipPath id={`clip-circle-${uid}`}>
+              <circle cx="140" cy="135" r="78" />
+            </clipPath>
           </defs>
 
-          {/* PROPOSAL 1: CELESTIAL NOVA STAR */}
-          {shapeId === "nova-star" ? (
+          {/* Subtle pre-feathered cosmic nebula backdrop glow behind every portal */}
+          <circle cx="140" cy="135" r="126" fill={`url(#halo-${uid})`} />
+
+          {/* ================= PROPOSAL 1: ABYSSAL DIMENSIONAL RIFT (Image-Inspired) ================= */}
+          {shapeId === "abyss-rift" ? (
             <>
-              <g style={{ transformOrigin: "130px 130px", animation: "uShapeSpinSlow 32s linear infinite" }}>
-                <circle
-                  cx="130"
-                  cy="130"
-                  r="94"
+              {/* Faint space-lensing shockwave sphere framing the tear */}
+              <circle
+                cx="140"
+                cy="135"
+                r="82"
+                stroke={`url(#prism-${uid})`}
+                strokeOpacity="0.34"
+                strokeWidth="1.2"
+              />
+              <circle
+                cx="140"
+                cy="135"
+                r="62"
+                stroke="#ffffff"
+                strokeOpacity="0.14"
+                strokeWidth="0.9"
+                strokeDasharray="3 5"
+              />
+
+              {/* Diagonal faint spatial shards */}
+              <line x1="34" y1="68" x2="246" y2="202" stroke={`url(#prism-${uid})`} strokeOpacity="0.48" strokeWidth="1.4" />
+              <line x1="250" y1="74" x2="46" y2="196" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1" />
+              <polygon points="154,148 188,236 177,240 148,154" fill={`url(#prism-${uid})`} fillOpacity="0.58" />
+
+              {/* Soft outer translucent rim stroke (zero heavy drop-shadow filter!) */}
+              <path d={ABYSS_RIFT_PATH} stroke={hexToRgba(c, 0.3)} strokeWidth="8" strokeLinejoin="round" />
+
+              {/* Open Abyssal Dark-Violet Cosmic Space Interior */}
+              <g clipPath={`url(#clip-abyss-${uid})`}>
+                <path d={ABYSS_RIFT_PATH} fill={`url(#void-${uid})`} />
+
+                {/* Inward receding abyssal perspective echoes ("عمق لجوا") */}
+                <g
+                  style={{
+                    transformOrigin: "140px 135px",
+                    willChange: "transform",
+                    animation: "riftPulseDepth 6.5s ease-in-out infinite",
+                  }}
+                >
+                  <path
+                    d={ABYSS_RIFT_PATH}
+                    fill="#030109"
+                    fillOpacity="0.88"
+                    stroke={lightEdge}
+                    strokeOpacity="0.36"
+                    strokeWidth="1.1"
+                    transform="translate(140 135) scale(0.76) translate(-140 -135)"
+                  />
+                  <path
+                    d={ABYSS_RIFT_PATH}
+                    fill="#010004"
+                    fillOpacity="0.96"
+                    stroke={brightSilver}
+                    strokeOpacity="0.3"
+                    strokeWidth="0.9"
+                    transform="translate(140 135) scale(0.50) translate(-140 -135)"
+                  />
+                </g>
+
+                {/* Crisp dark-space pinpoint stars & dust peering through the tear */}
+                <path d={fourPointPath(140, 92, 4.2)} fill="#ffffff" fillOpacity="0.92" />
+                <path d={fourPointPath(112, 135, 3.6)} fill={brightSilver} fillOpacity="0.88" />
+                <path d={fourPointPath(168, 135, 3.6)} fill="#ffffff" fillOpacity="0.9" />
+                <path d={fourPointPath(140, 178, 3.8)} fill={lightEdge} fillOpacity="0.88" />
+                <circle cx="126" cy="116" r="1.1" fill="#ffffff" fillOpacity="0.85" />
+                <circle cx="155" cy="118" r="0.9" fill="#bae6fd" fillOpacity="0.8" />
+                <circle cx="123" cy="152" r="1.0" fill="#f5d0fe" fillOpacity="0.82" />
+                <circle cx="157" cy="154" r="1.1" fill="#ffffff" fillOpacity="0.85" />
+              </g>
+
+              {/* Razor-crisp iridescent outer edge border */}
+              <path d={ABYSS_RIFT_PATH} stroke={`url(#prism-${uid})`} strokeWidth="2.1" strokeLinejoin="round" />
+
+              {/* Four shimmering flare sparks near tear vertices + gliding vertical data bars */}
+              <g style={{ willChange: "transform, opacity", animation: "riftTwinkle 3.4s ease-in-out infinite" }}>
+                <path d={fourPointPath(120, 114, 9.5)} fill="#ffffff" fillOpacity="0.9" />
+                <path d={fourPointPath(160, 156, 8)} fill={brightSilver} fillOpacity="0.88" />
+              </g>
+              <g style={{ willChange: "transform, opacity", animation: "riftTwinkle 4.2s ease-in-out 1.4s infinite" }}>
+                <path d={fourPointPath(162, 112, 7.5)} fill="#ffffff" fillOpacity="0.86" />
+                <path d={fourPointPath(118, 158, 7.5)} fill={lightEdge} fillOpacity="0.85" />
+              </g>
+
+              {/* Vertical light streaks echoing the dimensional fracture image */}
+              <g style={{ willChange: "transform", animation: "riftFloatY 5.2s ease-in-out infinite" }}>
+                <rect x="208" y="42" width="4" height="44" rx="1" fill={`url(#thread-${uid})`} />
+                <rect x="64" y="64" width="2.5" height="34" rx="1" fill={`url(#thread-${uid})`} />
+                <rect x="224" y="168" width="3" height="36" rx="1" fill={`url(#thread-${uid})`} />
+                <rect x="52" y="176" width="2" height="28" rx="1" fill={`url(#thread-${uid})`} />
+              </g>
+            </>
+          ) : null}
+
+          {/* ================= PROPOSAL 2: COSMIC WHIRLPOOL RIFT ================= */}
+          {shapeId === "cosmic-vortex-rift" ? (
+            <>
+              <circle cx="140" cy="135" r="88" stroke={lightEdge} strokeOpacity="0.22" strokeWidth="1" strokeDasharray="4 6" />
+              <path d={VORTEX_RIFT_PATH} stroke={hexToRgba(c, 0.3)} strokeWidth="9" strokeLinejoin="round" />
+
+              <g clipPath={`url(#clip-vortex-${uid})`}>
+                <path d={VORTEX_RIFT_PATH} fill={`url(#void-${uid})`} />
+
+                {/* Deep rotating violet galaxy arms revealed ONLY inside the torn rift */}
+                <g
+                  style={{
+                    transformOrigin: "140px 135px",
+                    willChange: "transform",
+                    animation: "riftSpinSlow 28s linear infinite",
+                  }}
+                >
+                  <path
+                    d="M 140 135 C 154 88, 210 88, 218 134 C 224 176, 182 214, 138 206"
+                    stroke={lightEdge}
+                    strokeOpacity="0.72"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 140 135 C 126 182, 70 182, 62 136 C 56 94, 98 56, 142 64"
+                    stroke={brightSilver}
+                    strokeOpacity="0.72"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 140 135 C 102 114, 110 66, 154 64 C 192 62, 218 98, 212 134"
+                    stroke={c}
+                    strokeOpacity="0.58"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 5"
+                  />
+                  <path
+                    d="M 140 135 C 178 156, 170 204, 126 206 C 88 208, 62 172, 68 136"
+                    stroke={c}
+                    strokeOpacity="0.58"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 5"
+                  />
+                  <circle cx="192" cy="108" r="1.5" fill="#ffffff" />
+                  <circle cx="92" cy="162" r="1.5" fill={brightSilver} />
+                  <circle cx="164" cy="182" r="1.2" fill="#ffffff" />
+                  <circle cx="116" cy="88" r="1.2" fill="#bae6fd" />
+                </g>
+
+                <circle cx="140" cy="135" r="24" fill="#030109" fillOpacity="0.92" />
+              </g>
+
+              <path d={VORTEX_RIFT_PATH} stroke={`url(#prism-${uid})`} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d={fourPointPath(198, 98, 6)} fill="#ffffff" fillOpacity="0.88" />
+              <path d={fourPointPath(82, 172, 6)} fill={brightSilver} fillOpacity="0.88" />
+            </>
+          ) : null}
+
+          {/* ================= PROPOSAL 3: INFINITE SINGULARITY TUNNEL ================= */}
+          {shapeId === "singularity-tunnel" ? (
+            <>
+              <ellipse
+                cx="140"
+                cy="135"
+                rx="98"
+                ry="44"
+                transform="rotate(-18 140 135)"
+                stroke={lightEdge}
+                strokeOpacity="0.28"
+                strokeWidth="1.2"
+              />
+              <ellipse
+                cx="140"
+                cy="135"
+                rx="88"
+                ry="34"
+                transform="rotate(20 140 135)"
+                stroke="#ffffff"
+                strokeOpacity="0.18"
+                strokeWidth="1"
+                strokeDasharray="3 5"
+              />
+
+              {/* Outer Deep Void Chamber */}
+              <path d={VORTEX_RIFT_PATH} stroke={hexToRgba(c, 0.28)} strokeWidth="8" />
+              <path d={VORTEX_RIFT_PATH} fill={`url(#void-${uid})`} stroke={`url(#prism-${uid})`} strokeWidth="2" />
+
+              {/* Cascading Inward Depth Rings (creating optical "enter inside" illusion) */}
+              <g clipPath={`url(#clip-vortex-${uid})`}>
+                {[
+                  { scale: 0.82, delay: "0s", op: 0.72, color: lightEdge },
+                  { scale: 0.64, delay: "-1.5s", op: 0.78, color: brightSilver },
+                  { scale: 0.46, delay: "-3s", op: 0.84, color: c },
+                  { scale: 0.28, delay: "-4.5s", op: 0.9, color: "#ffffff" },
+                ].map((layer, i) => (
+                  <g
+                    key={i}
+                    style={{
+                      transformOrigin: "140px 135px",
+                      willChange: "transform, opacity",
+                      animation: `riftTunnelPull 6s linear ${layer.delay} infinite`,
+                    }}
+                  >
+                    <path
+                      d={VORTEX_RIFT_PATH}
+                      fill="#04010c"
+                      fillOpacity="0.38"
+                      stroke={layer.color}
+                      strokeOpacity={layer.op}
+                      strokeWidth="1.35"
+                      transform={`translate(140 135) scale(${layer.scale}) translate(-140 -135)`}
+                    />
+                  </g>
+                ))}
+
+                {/* Deepest abyss core + distant star specks */}
+                <circle cx="140" cy="135" r="18" fill="#010005" />
+                <path d={fourPointPath(140, 74, 3.2)} fill="#ffffff" fillOpacity="0.9" />
+                <path d={fourPointPath(140, 196, 3.2)} fill={brightSilver} fillOpacity="0.9" />
+                <circle cx="106" cy="112" r="1.2" fill="#ffffff" fillOpacity="0.75" />
+                <circle cx="174" cy="158" r="1.2" fill="#f5d0fe" fillOpacity="0.75" />
+              </g>
+            </>
+          ) : null}
+
+          {/* ================= PROPOSAL 4: PRISMATIC HORIZON SLASH ================= */}
+          {shapeId === "horizon-slash" ? (
+            <>
+              <path d={HORIZON_TEAR_PATH} stroke={hexToRgba(c, 0.34)} strokeWidth="10" strokeLinejoin="round" />
+
+              {/* Vertical ascending luminous streams above & below the cosmic slash */}
+              <g style={{ willChange: "transform", animation: "riftFloatY 4.4s ease-in-out infinite" }}>
+                <rect x="86" y="42" width="2" height="58" fill={`url(#thread-${uid})`} />
+                <rect x="116" y="26" width="1.6" height="72" fill={`url(#thread-${uid})`} />
+                <rect x="164" y="32" width="2.2" height="66" fill={`url(#thread-${uid})`} />
+                <rect x="194" y="54" width="1.5" height="54" fill={`url(#thread-${uid})`} />
+                <rect x="104" y="168" width="1.8" height="62" fill={`url(#thread-${uid})`} />
+                <rect x="140" y="176" width="2.2" height="68" fill={`url(#thread-${uid})`} />
+                <rect x="176" y="164" width="1.8" height="58" fill={`url(#thread-${uid})`} />
+              </g>
+
+              <g clipPath={`url(#clip-horizon-${uid})`}>
+                <path d={HORIZON_TEAR_PATH} fill={`url(#void-${uid})`} />
+                <path
+                  d={HORIZON_TEAR_PATH}
+                  fill="#04010b"
+                  fillOpacity="0.88"
                   stroke={lightEdge}
                   strokeOpacity="0.45"
-                  strokeWidth="1.2"
-                  strokeDasharray="6 6 2 6"
+                  strokeWidth="1"
+                  transform="translate(140 135) scale(0.70) translate(-140 -135)"
                 />
-                <circle cx="130" cy="36" r="2.2" fill="#ffffff" />
-                <circle cx="224" cy="130" r="2.2" fill={brightTip} />
-                <circle cx="130" cy="224" r="2.2" fill="#ffffff" />
-                <circle cx="36" cy="130" r="2.2" fill={brightTip} />
+                <path d={fourPointPath(94, 135, 3.6)} fill="#ffffff" fillOpacity="0.92" />
+                <path d={fourPointPath(188, 135, 3.6)} fill={brightSilver} fillOpacity="0.92" />
+                <circle cx="118" cy="116" r="1.2" fill="#ffffff" fillOpacity="0.85" />
+                <circle cx="162" cy="154" r="1.2" fill="#bae6fd" fillOpacity="0.85" />
               </g>
 
-              {/* Giant 4-point outer sculpted star + 4 subtle diagonal spurs */}
-              <path
-                d="M 130 14 C 136 86, 152 104, 174 108 L 182 88 L 152 124 C 174 126, 200 128, 246 130 C 200 132, 174 134, 152 136 L 182 172 L 174 152 C 152 156, 136 174, 130 246 C 124 174, 108 156, 86 152 L 78 172 L 108 136 C 86 134, 60 132, 14 130 C 60 128, 86 126, 108 124 L 78 88 L 86 108 C 108 104, 124 86, 130 14 Z"
-                fill={`url(#core-${uid})`}
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2.4"
-                style={{ filter: `drop-shadow(0 0 14px ${auraGlow})` }}
-              />
-              <path
-                d="M 130 34 C 135 96, 148 112, 226 130 C 148 148, 135 164, 130 226 C 125 164, 112 148, 34 130 C 112 112, 125 96, 130 34 Z"
-                stroke="#ffffff"
-                strokeOpacity="0.32"
-                strokeWidth="1"
-              />
-              <circle cx="102" cy="96" r="1.4" fill="#ffffff" style={{ animation: "uShapeTwinkle 3.2s ease-in-out infinite" }} />
-              <circle cx="164" cy="158" r="1.6" fill="#ffffff" style={{ animation: "uShapeTwinkle 4.1s ease-in-out 1.1s infinite" }} />
-              <circle cx="166" cy="98" r="1.2" fill={brightTip} style={{ animation: "uShapeTwinkle 3.8s ease-in-out 0.5s infinite" }} />
+              <path d={HORIZON_TEAR_PATH} stroke={`url(#prism-${uid})`} strokeWidth="2.2" strokeLinejoin="round" />
+              <line x1="6" y1="135" x2="274" y2="135" stroke="#ffffff" strokeOpacity="0.32" strokeWidth="0.9" />
             </>
           ) : null}
 
-          {/* PROPOSAL 2: GALACTIC SPIRAL VORTEX */}
-          {shapeId === "galaxy-vortex" ? (
+          {/* ================= PROPOSAL 5: ABYSSAL ECLIPSE APERTURE ================= */}
+          {shapeId === "void-eclipse" ? (
             <>
-              <circle cx="130" cy="130" r="102" fill={`url(#gal-${uid})`} />
-
-              {/* Outer rotating galactic spiral arms */}
-              <g style={{ transformOrigin: "130px 130px", animation: "uShapeSpinSlow 28s linear infinite" }}>
-                <path
-                  d="M 130 130 C 142 74, 212 68, 222 126 C 230 174, 184 218, 132 214"
-                  stroke={lightEdge}
-                  strokeOpacity="0.82"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 130 130 C 118 186, 48 192, 38 134 C 30 86, 76 42, 128 46"
-                  stroke={brightTip}
-                  strokeOpacity="0.82"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 130 130 C 86 106, 92 44, 148 38 C 194 34, 232 76, 226 122"
-                  stroke={c}
-                  strokeOpacity="0.58"
-                  strokeWidth="1.6"
-                  strokeDasharray="5 5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 130 130 C 174 154, 168 216, 112 222 C 66 226, 28 184, 34 138"
-                  stroke={c}
-                  strokeOpacity="0.58"
-                  strokeWidth="1.6"
-                  strokeDasharray="5 5"
-                  strokeLinecap="round"
-                />
-                <circle cx="218" cy="126" r="3" fill="#ffffff" />
-                <circle cx="42" cy="134" r="3" fill={brightTip} />
-                <circle cx="152" cy="42" r="2" fill="#ffffff" />
-                <circle cx="108" cy="218" r="2" fill={brightTip} />
+              {/* Outer fractured halo rings */}
+              <g
+                style={{
+                  transformOrigin: "140px 135px",
+                  willChange: "transform",
+                  animation: "riftSpinSlow 36s linear infinite",
+                }}
+              >
+                <circle cx="140" cy="135" r="94" stroke={lightEdge} strokeOpacity="0.38" strokeWidth="1.2" strokeDasharray="12 8 3 8" />
+                <path d={fourPointPath(140, 41, 4.5)} fill="#ffffff" />
+                <path d={fourPointPath(140, 229, 4.5)} fill={brightSilver} />
               </g>
 
-              {/* Counter-rotating tilted dust ellipse + dark collector core */}
-              <g style={{ transformOrigin: "130px 130px", animation: "uShapeSpinReverse 38s linear infinite" }}>
-                <ellipse
-                  cx="130"
-                  cy="130"
-                  rx="88"
-                  ry="42"
-                  transform="rotate(-24 130 130)"
-                  stroke="#ffffff"
-                  strokeOpacity="0.35"
-                  strokeWidth="1.1"
-                  strokeDasharray="3 6"
-                />
-              </g>
+              {/* Soft colored eclipse corona */}
+              <circle cx="140" cy="135" r="80" stroke={hexToRgba(c, 0.36)} strokeWidth="8" />
 
-              <circle
-                cx="130"
-                cy="130"
-                r="52"
-                fill={`url(#core-${uid})`}
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2"
-                style={{ filter: `drop-shadow(0 0 14px ${auraGlow})` }}
-              />
-            </>
-          ) : null}
+              {/* Dark Starlit Sphere cracked open down the center */}
+              <g clipPath={`url(#clip-circle-${uid})`}>
+                <circle cx="140" cy="135" r="78" fill={`url(#void-${uid})`} />
 
-          {/* PROPOSAL 3: TILTED ORBITAL PORTAL */}
-          {shapeId === "orbital-portal" ? (
-            <>
-              {/* Back half of tilted planetary orbital rings */}
-              <ellipse
-                cx="130"
-                cy="130"
-                rx="114"
-                ry="38"
-                transform="rotate(-26 130 130)"
-                stroke={`url(#rim-${uid})`}
-                strokeOpacity="0.72"
-                strokeWidth="2"
-              />
-              <ellipse
-                cx="130"
-                cy="130"
-                rx="96"
-                ry="28"
-                transform="rotate(24 130 130)"
-                stroke="#ffffff"
-                strokeOpacity="0.45"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-
-              {/* Central Abyssal Star Core */}
-              <path
-                d="M 130 38 C 138 98, 162 122, 222 130 C 162 138, 138 162, 130 222 C 122 162, 98 138, 38 130 C 98 122, 122 98, 130 38 Z"
-                fill={`url(#core-${uid})`}
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2.2"
-                style={{ filter: `drop-shadow(0 0 14px ${auraGlow})` }}
-              />
-              <circle
-                cx="130"
-                cy="130"
-                r="48"
-                fill={`url(#core-${uid})`}
-                stroke={brightTip}
-                strokeOpacity="0.75"
-                strokeWidth="1.5"
-              />
-
-              {/* Orbiting tiny moon & star sparkles around perimeter */}
-              <g style={{ transformOrigin: "130px 130px", animation: "uShapeSpinSlow 18s linear infinite" }}>
-                <circle cx="222" cy="84" r="4.2" fill="#ffffff" style={{ filter: `drop-shadow(0 0 8px ${c})` }} />
-                <circle cx="38" cy="176" r="3" fill={brightTip} />
-              </g>
-            </>
-          ) : null}
-
-          {/* PROPOSAL 4: FACETED OCTAGRAM PRISM STAR */}
-          {shapeId === "prism-star" ? (
-            <>
-              {/* Slowly rocking outer rotated square-star lattice */}
-              <g style={{ transformOrigin: "130px 130px", animation: "uShapeTiltGentle 12s ease-in-out infinite" }}>
+                {/* Deep diagonal spatial fissure splitting the eclipse */}
                 <path
-                  d="M 130 20 L 154 106 L 240 130 L 154 154 L 130 240 L 106 154 L 20 130 L 106 106 Z"
-                  fill={hexToRgba(c, 0.14)}
-                  stroke={lightEdge}
-                  strokeOpacity="0.78"
-                  strokeWidth="1.7"
+                  d="M 108 54 L 136 106 L 168 86 L 148 136 L 182 184 L 140 162 L 106 218 L 126 140 L 82 118 Z"
+                  fill="#020007"
+                  stroke={`url(#prism-${uid})`}
+                  strokeWidth="1.8"
                 />
+
+                <path d={fourPointPath(106, 98, 3.8)} fill="#ffffff" fillOpacity="0.9" />
+                <path d={fourPointPath(176, 168, 3.8)} fill={brightSilver} fillOpacity="0.9" />
+                <circle cx="164" cy="96" r="1.2" fill="#f5d0fe" fillOpacity="0.82" />
+                <circle cx="96" cy="166" r="1.3" fill="#ffffff" fillOpacity="0.82" />
               </g>
 
-              {/* Rotated 45° inner diamond star */}
-              <path
-                d="M 54 54 L 130 92 L 206 54 L 168 130 L 206 206 L 130 168 L 54 206 L 92 130 Z"
-                fill={`url(#core-${uid})`}
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2"
-                style={{ filter: `drop-shadow(0 0 12px ${auraGlow})` }}
-              />
-
-              <polygon
-                points="130,68 192,130 130,192 68,130"
-                fill={hexToRgba(c, 0.12)}
-                stroke="#ffffff"
-                strokeOpacity="0.55"
-                strokeWidth="1.1"
-              />
-              <circle cx="130" cy="40" r="2" fill="#ffffff" style={{ animation: "uShapeTwinkle 2.8s ease-in-out infinite" }} />
-              <circle cx="220" cy="130" r="2" fill="#ffffff" style={{ animation: "uShapeTwinkle 2.8s ease-in-out 0.7s infinite" }} />
-              <circle cx="130" cy="220" r="2" fill="#ffffff" style={{ animation: "uShapeTwinkle 2.8s ease-in-out 1.4s infinite" }} />
-              <circle cx="40" cy="130" r="2" fill="#ffffff" style={{ animation: "uShapeTwinkle 2.8s ease-in-out 2.1s infinite" }} />
-            </>
-          ) : null}
-
-          {/* PROPOSAL 5: ASTROLABE CONSTELLATION CREST */}
-          {shapeId === "astrolabe-crest" ? (
-            <>
-              {/* Upper & lower open silver celestial crescents (matching RA.ai cosmic horizon spirit) */}
-              <path
-                d="M 46 84 A 96 96 0 0 1 214 84"
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 60 72 A 84 84 0 0 1 200 72"
-                stroke="#ffffff"
-                strokeOpacity="0.45"
-                strokeWidth="1"
-              />
-              <path
-                d="M 46 176 A 96 96 0 0 0 214 176"
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 60 188 A 84 84 0 0 0 200 188"
-                stroke="#ffffff"
-                strokeOpacity="0.45"
-                strokeWidth="1"
-              />
-
-              {/* Subtle horizontal needles */}
-              <line x1="12" y1="130" x2="54" y2="130" stroke={lightEdge} strokeWidth="1.4" strokeLinecap="round" />
-              <line x1="206" y1="130" x2="248" y2="130" stroke={lightEdge} strokeWidth="1.4" strokeLinecap="round" />
-
-              {/* Core upright star shield */}
-              <path
-                d="M 130 28 C 136 92, 160 116, 224 130 C 160 144, 136 168, 130 232 C 124 168, 100 144, 36 130 C 100 116, 124 92, 130 28 Z"
-                fill={`url(#core-${uid})`}
-                stroke={`url(#rim-${uid})`}
-                strokeWidth="2.3"
-                style={{ filter: `drop-shadow(0 0 14px ${auraGlow})` }}
-              />
-
-              <circle cx="52" cy="84" r="2.6" fill="#ffffff" style={{ animation: "uShapeTwinkle 3.2s ease-in-out infinite" }} />
-              <circle cx="208" cy="84" r="2.6" fill={brightTip} style={{ animation: "uShapeTwinkle 3.2s ease-in-out 0.8s infinite" }} />
-              <circle cx="52" cy="176" r="2.6" fill={brightTip} style={{ animation: "uShapeTwinkle 3.2s ease-in-out 1.6s infinite" }} />
-              <circle cx="208" cy="176" r="2.6" fill="#ffffff" style={{ animation: "uShapeTwinkle 3.2s ease-in-out 2.4s infinite" }} />
+              <circle cx="140" cy="135" r="78" stroke={`url(#prism-${uid})`} strokeWidth="2.1" />
             </>
           ) : null}
         </svg>
 
-        {/* Centered PNG / Vector Symbol floating cleanly inside Cosmic Core */}
+        {/* Subtle Glowing Emblem Suspended Inside the Open Dimensional Void */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <CosmicUniverseGlyph
-            slug={universe.slug}
-            iconPngUrl={universe.iconPngUrl}
-            accentHex={c}
-          />
+          <div
+            className="flex h-14 w-14 items-center justify-center rounded-full"
+            style={{
+              background: `radial-gradient(circle, ${hexToRgba(c, 0.28)} 0%, rgba(4,2,10,0.72) 70%, transparent 100%)`,
+            }}
+          >
+            <AbyssUniverseGlyph slug={universe.slug} iconPngUrl={universe.iconPngUrl} />
+          </div>
         </div>
       </div>
 
-      {/* Floating Crisp Cosmic Title Badge (NO heavy full card box!) */}
-      <div className="relative z-10 -mt-3 flex flex-col items-center text-center">
+      {/* Boxless Minimal Cosmic Label Beneath the Portal */}
+      <div className="relative z-10 -mt-2 flex flex-col items-center text-center">
         <span
-          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-md"
+          className="inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em]"
           style={{
-            borderColor: hexToRgba(c, 0.5),
-            backgroundColor: "rgba(6,4,12,0.78)",
+            borderColor: hexToRgba(c, 0.55),
+            backgroundColor: "rgba(5,3,12,0.84)",
             color: lightEdge,
           }}
         >
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c }} />
-          Enter Universe
+          Enter Portal
         </span>
-        <h3 className="mt-2 font-serif text-lg font-bold tracking-wide text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+        <h3 className="mt-2 font-serif text-lg font-bold tracking-wide text-white">
           {universe.name}
         </h3>
-        <p className="mt-0.5 line-clamp-1 max-w-[230px] text-xs text-white/65">
+        <p className="mt-0.5 line-clamp-1 max-w-[235px] text-xs text-white/65">
           {universe.tagline}
         </p>
       </div>
@@ -541,19 +632,18 @@ export function UniverseShapesLabSection({
   onSelectShape: (shape: UniverseShapeOption) => void;
 }) {
   const [cardColors, setCardColors] = useState<[string, string, string]>([
-    universes[0]?.accentHex ?? "#d92323",
+    universes[0]?.accentHex ?? "#e11d48",
     universes[1]?.accentHex ?? "#6366f1",
-    universes[2]?.accentHex ?? "#c94b99",
+    universes[2]?.accentHex ?? "#a855f7",
   ]);
   const [motionPaused, setMotionPaused] = useState(false);
 
-  // Sync default card colors on first arrival of live organizer universes
   useEffect(() => {
     if (universes.length >= 3) {
       setCardColors([
-        universes[0]!.accentHex || "#d92323",
+        universes[0]!.accentHex || "#e11d48",
         universes[1]!.accentHex || "#6366f1",
-        universes[2]!.accentHex || "#c94b99",
+        universes[2]!.accentHex || "#a855f7",
       ]);
     }
   }, [universes]);
@@ -573,20 +663,21 @@ export function UniverseShapesLabSection({
           : idx === 1
             ? "سيت أب الجيمنج وإضاءة النيون"
             : "الأنمي والمقتنيات النادرة"),
-      accentHex: cardColors[idx] ?? "#8b6eff",
+      accentHex: cardColors[idx] ?? "#8b5cf6",
       iconPngUrl: src?.iconPngUrl ?? null,
     };
   });
 
   const visibleProposals =
     selectedShape === "all"
-      ? SHAPE_PROPOSALS
-      : SHAPE_PROPOSALS.filter((p) => p.id === selectedShape);
+      ? RIFT_PROPOSALS
+      : RIFT_PROPOSALS.filter((p) => p.id === selectedShape);
 
   return (
     <div dir="rtl" className="mx-auto max-w-7xl space-y-6 px-4 py-6 pb-16">
+      {/* Zero-blur, zero-filter pure GPU transform & opacity keyframes */}
       <style jsx global>{`
-        @keyframes uShapeSpinSlow {
+        @keyframes riftSpinSlow {
           from {
             transform: rotate(0deg);
           }
@@ -594,87 +685,83 @@ export function UniverseShapesLabSection({
             transform: rotate(360deg);
           }
         }
-        @keyframes uShapeSpinReverse {
-          from {
-            transform: rotate(360deg);
-          }
-          to {
-            transform: rotate(0deg);
-          }
-        }
-        @keyframes uShapeBreathe {
+        @keyframes riftPulseDepth {
           0%,
           100% {
-            transform: translate(-50%, -50%) scale(0.95);
+            transform: scale(0.95);
+          }
+          50% {
+            transform: scale(1.04);
+          }
+        }
+        @keyframes riftTunnelPull {
+          0% {
+            transform: scale(1.06);
+            opacity: 0;
+          }
+          22% {
+            opacity: 0.9;
+          }
+          82% {
             opacity: 0.72;
           }
+          100% {
+            transform: scale(0.54);
+            opacity: 0;
+          }
+        }
+        @keyframes riftTwinkle {
+          0%,
+          100% {
+            opacity: 0.55;
+            transform: scale(0.92);
+          }
           50% {
-            transform: translate(-50%, -50%) scale(1.08);
             opacity: 1;
+            transform: scale(1.1);
           }
         }
-        @keyframes uShapeTwinkle {
+        @keyframes riftFloatY {
           0%,
           100% {
-            opacity: 0.35;
-            transform: scale(0.85);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.3);
-          }
-        }
-        @keyframes uShapeTiltGentle {
-          0%,
-          100% {
-            transform: rotate(-5deg) scale(0.98);
-          }
-          50% {
-            transform: rotate(5deg) scale(1.03);
-          }
-        }
-        @keyframes uShapeFloat {
-          0%,
-          100% {
-            transform: translateY(0px);
+            transform: translateY(3px);
+            opacity: 0.78;
           }
           50% {
             transform: translateY(-7px);
+            opacity: 1;
           }
         }
-        .ushape-paused * {
+        .rift-paused * {
           animation-play-state: paused !important;
         }
       `}</style>
 
-      {/* Interactive Color + Animation Tester Toolbar */}
+      {/* Color & Motion Tester Bar */}
       <div className="rounded-3xl border border-white/15 bg-[#0a0815]/95 p-5 shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="rounded-full border border-pink-400/40 bg-pink-500/15 px-3 py-0.5 text-[11px] font-bold text-pink-200">
-              جديد · أشكال اليونيفيرس الموحدة بالصفحة الرئيسية
+            <span className="rounded-full border border-violet-400/45 bg-violet-500/15 px-3 py-0.5 text-[11px] font-bold text-violet-200">
+              بوابات الشق الفضائي الكوني · بدون مربعات وبأداء خفيف جداً (60fps)
             </span>
             <h2 className="mt-1.5 text-lg font-bold text-white">
-              جرّب تغيير لون كل عالم وشوف إزاي نفس الشكل بيتمايز باللون فقط (بدون مربعات)
+              نفس البوابة العميقة ذات العمق البنفسجي الداكن لكل عالم — بمجرد ما تغير اللون تتغير شخصيتها
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMotionPaused((p) => !p)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                motionPaused
-                  ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
-                  : "border-emerald-400/45 bg-emerald-500/15 text-emerald-200"
-              }`}
-            >
-              {motionPaused ? "الحركة متوقفة (تشغيل ▶)" : "حركة هادئة مستمرة (إيقاف ⏸)"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setMotionPaused((p) => !p)}
+            className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              motionPaused
+                ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
+                : "border-emerald-400/45 bg-emerald-500/15 text-emerald-200"
+            }`}
+          >
+            {motionPaused ? "الحركة متوقفة (تشغيل ▶)" : "حركة عمق هادئة (إيقاف ⏸)"}
+          </button>
         </div>
 
-        {/* 3 Independent Color Pickers for the 3 Homepage Universes + Palettes */}
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
           {threeUniverses.map((u, idx) => (
             <label
@@ -683,7 +770,7 @@ export function UniverseShapesLabSection({
             >
               <input
                 type="color"
-                value={cardColors[idx] ?? "#8b6eff"}
+                value={cardColors[idx] ?? "#8b5cf6"}
                 onChange={(e) => {
                   const val = e.target.value;
                   setCardColors((prev) => {
@@ -703,7 +790,7 @@ export function UniverseShapesLabSection({
           ))}
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {SHAPE_COLOR_PALETTES.map((pal) => (
+            {RIFT_COLOR_PALETTES.map((pal) => (
               <button
                 key={pal.label}
                 type="button"
@@ -726,16 +813,16 @@ export function UniverseShapesLabSection({
         </div>
       </div>
 
-      {/* Render Selected Cosmic Universe Shape Proposals */}
+      {/* Render Selected Abyssal Rift Proposals */}
       {visibleProposals.map((proposal) => (
         <section
           key={proposal.id}
-          className="rounded-3xl border border-white/10 bg-[#05030b] px-4 py-7 sm:px-8"
+          className="rounded-3xl border border-white/10 bg-[#040309] px-4 py-7 sm:px-8"
         >
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-pink-400/40 bg-pink-500/15 px-3 py-0.5 text-[11px] font-bold text-pink-200">
+                <span className="rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-0.5 text-[11px] font-bold text-violet-200">
                   اقتراح #{proposal.index} · {proposal.badge}
                 </span>
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] text-white/70">
@@ -762,15 +849,14 @@ export function UniverseShapesLabSection({
                 onClick={() => onSelectShape("all")}
                 className="rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
               >
-                عرض كل الـ 5 أشكال ↩
+                عرض كل الـ 5 اقتراحات ↩
               </button>
             )}
           </div>
 
-          {/* 3 Unified Universes Floating Directly Over Dark Canvas (No Boxes!) */}
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
             {threeUniverses.map((u) => (
-              <CosmicUniverseEmblemCard
+              <AbyssRiftPortalCard
                 key={`${proposal.id}-${u.id}`}
                 shapeId={proposal.id}
                 universe={u}

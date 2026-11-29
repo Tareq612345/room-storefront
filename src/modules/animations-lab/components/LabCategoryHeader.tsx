@@ -13,11 +13,11 @@ export type LabIconCategory = "stars" | "transitions" | "universe-shapes";
 export type StarFilterOption = "all" | "morphed" | "ra-exact" | "ornate-shapes";
 export type UniverseShapeOption =
   | "all"
-  | "nova-star"
-  | "galaxy-vortex"
-  | "orbital-portal"
-  | "prism-star"
-  | "astrolabe-crest";
+  | "abyss-rift"
+  | "cosmic-vortex-rift"
+  | "singularity-tunnel"
+  | "horizon-slash"
+  | "void-eclipse";
 export type TransitionWaveOption =
   | "video-wave"
   | "video-wave-dense"
@@ -73,12 +73,12 @@ export const UNIVERSE_SHAPE_MENU_OPTIONS: ReadonlyArray<{
   label: string;
   sub: string;
 }> = [
-  { id: "all", label: "عرض كل الأشكال الجديدة (5)", sub: "مقارنة كل الأشكال المجرية والنجمية" },
-  { id: "nova-star", label: "1. النجمة السماوية الكبرى", sub: "نجمة عملاقة بدون صندوق + هالة وحلقة دوارة" },
-  { id: "galaxy-vortex", label: "2. الدوامة المجرية الحلزونية", sub: "أذرع مجرة تدور بنعومة مستمرة" },
-  { id: "orbital-portal", label: "3. بوابة المذنّب والمدار المائل", sub: "حلقات كوكبية ثلاثية الأبعاد + أقمار" },
-  { id: "prism-star", label: "4. الجوهرة النجمية الثمانية", sub: "تداخل نجمتين متبلورتين مع نبض لوني" },
-  { id: "astrolabe-crest", label: "5. نجمة البوصلة الفضية", sub: "نجمة معلّقة بين أقواس ونجوم الأفق" },
+  { id: "all", label: "عرض كل الأشكال الجديدة (5)", sub: "شقوق كونية وبوابات عمق مجرّية" },
+  { id: "abyss-rift", label: "1. الشق الفضائي الكوني (مثل الصورة)", sub: "تمزق أبيض/قزحي كاشف لفراغ بنفسجي عميق ونجوم" },
+  { id: "cosmic-vortex-rift", label: "2. شق المجرة الحلزونية العميقة", sub: "فجوة فضائية تفتح على دوامة مجرية ساحبة للداخل" },
+  { id: "singularity-tunnel", label: "3. نفق العمق اللانهائي (Portal Tunnel)", sub: "طبقات بُعدية متتابعة تسحب النظر إلى داخل العالم" },
+  { id: "horizon-slash", label: "4. تمزّق الأفق والخيوط الصاعدة", sub: "شق أفقي مائل مع شظايا ضوئية وخيوط ضوء صاعدة" },
+  { id: "void-eclipse", label: "5. كسوف الفراغ المجرّي", sub: "انكسار هلالي يكشف سديم بنفسجي داكن وبريقاً متناثراً" },
 ];
 
 function FourPointStarIcon({ className }: { className?: string }) {

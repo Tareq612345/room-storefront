@@ -1240,11 +1240,11 @@ export function AnimationsLabClient() {
     }
     if (
       shape === "all" ||
-      shape === "nova-star" ||
-      shape === "galaxy-vortex" ||
-      shape === "orbital-portal" ||
-      shape === "prism-star" ||
-      shape === "astrolabe-crest"
+      shape === "abyss-rift" ||
+      shape === "cosmic-vortex-rift" ||
+      shape === "singularity-tunnel" ||
+      shape === "horizon-slash" ||
+      shape === "void-eclipse"
     ) {
       setSelectedShape(shape);
       if (cat !== "stars") {
