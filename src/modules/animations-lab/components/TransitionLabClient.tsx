@@ -26,8 +26,8 @@ import {
   type DashSegment,
   type StarSlotKey,
 } from "@modules/universes/components/raVectorData";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { LabCategoryHeader } from "./LabCategoryHeader";
 
 interface LabUniverseNode {
   id: string;
@@ -798,6 +798,31 @@ export function TransitionLabClient() {
   const [speed, setSpeed] = useState<TransitionSpeed>("exact");
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const v = new URLSearchParams(window.location.search).get("variant");
+    if (
+      v === "video-wave" ||
+      v === "video-wave-dense" ||
+      v === "video-wave-ultra" ||
+      v === "vertical-aurora" ||
+      v === "tactical-grid" ||
+      v === "scan-curtain" ||
+      v === "diagonal-dissolve"
+    ) {
+      setVariant(v);
+    }
+  }, []);
+
+  const selectVariantAndSyncUrl = useCallback((v: TransitionVariant) => {
+    setVariant(v);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", v);
+      window.history.replaceState(null, "", url.toString());
+    }
+  }, []);
+
+  useEffect(() => {
     const applyUniverses = (
       list: Array<{
         id: string;
@@ -903,27 +928,21 @@ export function TransitionLabClient() {
 
   return (
     <div className="min-h-screen bg-[#040308] text-white">
-      {/* Top Controls + Links between ALL 3 Lab Pages */}
-      <div className="border-b border-white/10 bg-[#090812]/95 px-4 py-4">
+      {/* Unified 3-Icon Category Header with Clear Sub-Options */}
+      <LabCategoryHeader
+        currentPage="transition"
+        defaultCategory="transitions"
+        activeWaveVariant={variant}
+        onSelectWaveVariant={selectVariantAndSyncUrl}
+      />
+
+      {/* Transition Palette + Speed + Variant Strip */}
+      <div className="border-b border-white/10 bg-[#090812]/80 px-4 py-3.5">
         <div className="mx-auto flex max-w-7xl flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/lab/"
-                className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/75 transition hover:border-white/35 hover:text-white"
-              >
-                ✦ كل تجارب النجوم (/lab)
-              </Link>
-              <span className="rounded-xl border border-white/50 bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
-                🌊 موجة الفيديو والانتقالات (/lab/transition)
-              </span>
-              <Link
-                href="/lab/transitions/"
-                className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                ❖ انتقالات المربعات والبوابة (/lab/transitions)
-              </Link>
-            </div>
+            <span className="text-xs font-bold text-white/80">
+              إعدادات موجة الانتقال (اضغط على أي نجمة بالأسفل للمعاينة):
+            </span>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {(
@@ -985,7 +1004,7 @@ export function TransitionLabClient() {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setVariant(opt.id)}
+                onClick={() => selectVariantAndSyncUrl(opt.id)}
                 className={`rounded-xl border px-3 py-1.5 font-semibold transition ${
                   variant === opt.id
                     ? "border-emerald-400/70 bg-emerald-500/15 text-emerald-200"

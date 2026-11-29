@@ -25,8 +25,8 @@ import {
   type DashSegment,
   type StarSlotKey,
 } from "@modules/universes/components/raVectorData";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { LabCategoryHeader } from "./LabCategoryHeader";
 
 type TransitionMode = "tile-shimmer" | "star-portal" | "prism-cascade" | "horizon-curtain";
 type SpeedPreset = "fast" | "balanced" | "cinematic";
@@ -258,6 +258,28 @@ export function TransitionsLabClient() {
   const [overlayNonce, setOverlayNonce] = useState<number>(0);
 
   const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const m = new URLSearchParams(window.location.search).get("mode");
+    if (
+      m === "tile-shimmer" ||
+      m === "star-portal" ||
+      m === "prism-cascade" ||
+      m === "horizon-curtain"
+    ) {
+      setMode(m);
+    }
+  }, []);
+
+  const selectModeAndSyncUrl = useCallback((m: TransitionMode) => {
+    setMode(m);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", m);
+      window.history.replaceState(null, "", url.toString());
+    }
+  }, []);
 
   useEffect(() => {
     const cached = getCachedOrganizerUniverses();
@@ -555,28 +577,19 @@ export function TransitionsLabClient() {
         </div>
       ) : null}
 
+      {/* Unified 3-Icon Category Header with Clear Sub-Options */}
+      <LabCategoryHeader
+        currentPage="transitions"
+        defaultCategory="transitions"
+        activePortalMode={mode}
+        onSelectPortalMode={selectModeAndSyncUrl}
+      />
+
       {/* Top Sandbox Controls Strip */}
-      <header className="border-b border-white/10 bg-[#090812]/95 px-4 py-4">
+      <header className="border-b border-white/10 bg-[#090812]/80 px-4 py-3.5">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div dir="rtl" className="text-right">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-white/15 bg-white/5 px-3 py-0.5 text-[11px] font-semibold text-white/80">
-                معمل انتقالات ملء الشاشة · /lab/transitions
-              </span>
-              <Link
-                href="/lab/"
-                className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                ← معمل النجوم (/lab)
-              </Link>
-              <Link
-                href="/lab/transition/"
-                className="rounded-full border border-white/25 bg-white/10 px-3 py-0.5 text-[11px] font-semibold text-white/90 transition hover:border-white/50"
-              >
-                ▦ معمل موجة الفيديو (/lab/transition)
-              </Link>
-            </div>
-            <h1 className="mt-1.5 text-lg font-bold sm:text-xl">
+            <h1 className="text-base font-bold sm:text-lg">
               تجربة أنيميشن ملء الشاشة وفتح الصفحة الجديدة للتنقل بين العوالم الـ 5
             </h1>
           </div>
@@ -594,7 +607,7 @@ export function TransitionsLabClient() {
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setMode(m.id)}
+                onClick={() => selectModeAndSyncUrl(m.id)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   mode === m.id
                     ? "border-white/60 bg-white/15 text-white"

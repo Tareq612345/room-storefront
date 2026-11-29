@@ -27,8 +27,17 @@ import {
   type DashSegment,
   type StarSlotKey,
 } from "@modules/universes/components/raVectorData";
-import Link from "next/link";
 import { useCallback, useEffect, useId, useState } from "react";
+import {
+  LabCategoryHeader,
+  type LabIconCategory,
+  type StarFilterOption,
+  type UniverseShapeOption,
+} from "./LabCategoryHeader";
+import {
+  UniverseShapesLabSection,
+  type LabShapeUniverseItem,
+} from "./UniverseShapesLabSection";
 
 interface LabUniverseNode {
   id: string;
@@ -46,7 +55,6 @@ const ACCENT_PRESETS = [
   { id: "silver", label: "Pure Silver", hex: "#cbd5e1" },
 ] as const;
 
-type SectionFilter = "all" | "morphed" | "ra-exact" | "ornate-shapes";
 type GlitterDensity = "medium" | "rich";
 type LabEffectMode =
   | "nova-burst"
@@ -1177,17 +1185,105 @@ function OrnateProposalCard({
 export function AnimationsLabClient() {
   const [customHex, setCustomHex] = useState<string>(ACCENT_PRESETS[0].hex);
   const [glitterDensity, setGlitterDensity] = useState<GlitterDensity>("rich");
-  const [sectionFilter, setSectionFilter] = useState<SectionFilter>("all");
+  const [activeCategory, setActiveCategory] = useState<LabIconCategory>("stars");
+  const [sectionFilter, setSectionFilter] = useState<StarFilterOption>("all");
+  const [selectedShape, setSelectedShape] = useState<UniverseShapeOption>("all");
   const [nodes, setNodes] = useState<LabUniverseNode[]>([
     { id: "d1", slug: "cars", name: "Cars", iconPngUrl: null },
     { id: "d2", slug: "gaming", name: "Gaming", iconPngUrl: null },
     { id: "d3", slug: "anime", name: "Anime", iconPngUrl: null },
   ]);
+  const [shapeUniverses, setShapeUniverses] = useState<LabShapeUniverseItem[]>([
+    {
+      id: "d1",
+      slug: "cars",
+      name: "GARAGE & CARS",
+      tagline: "سيارات السباق والديكور الحديدي",
+      accentHex: "#d92323",
+      iconPngUrl: null,
+    },
+    {
+      id: "d2",
+      slug: "gaming",
+      name: "GAMING ARENA",
+      tagline: "سيت أب الجيمنج وإضاءة النيون",
+      accentHex: "#6366f1",
+      iconPngUrl: null,
+    },
+    {
+      id: "d3",
+      slug: "anime",
+      name: "ANIME REALM",
+      tagline: "الأنمي والمقتنيات النادرة",
+      accentHex: "#c94b99",
+      iconPngUrl: null,
+    },
+  ]);
+
+  // Sync URL query params (?category=stars|universe-shapes, ?filter=..., ?shape=...)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get("category");
+    const filter = params.get("filter");
+    const shape = params.get("shape");
+    if (cat === "universe-shapes" || cat === "stars") {
+      setActiveCategory(cat);
+    }
+    if (
+      filter === "all" ||
+      filter === "morphed" ||
+      filter === "ra-exact" ||
+      filter === "ornate-shapes"
+    ) {
+      setSectionFilter(filter);
+    }
+    if (
+      shape === "all" ||
+      shape === "nova-star" ||
+      shape === "galaxy-vortex" ||
+      shape === "orbital-portal" ||
+      shape === "prism-star" ||
+      shape === "astrolabe-crest"
+    ) {
+      setSelectedShape(shape);
+      if (cat !== "stars") {
+        setActiveCategory("universe-shapes");
+      }
+    }
+  }, []);
+
+  const syncLabUrl = useCallback(
+    (nextCat: LabIconCategory, nextFilter: StarFilterOption, nextShape: UniverseShapeOption) => {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("category", nextCat === "transitions" ? "stars" : nextCat);
+      if (nextCat === "stars") {
+        url.searchParams.set("filter", nextFilter);
+        url.searchParams.delete("shape");
+      } else if (nextCat === "universe-shapes") {
+        url.searchParams.set("shape", nextShape);
+        url.searchParams.delete("filter");
+      }
+      window.history.replaceState(null, "", url.toString());
+    },
+    []
+  );
 
   useEffect(() => {
     const cached = getCachedOrganizerUniverses();
     if (cached && cached.length > 0) {
       setNodes(cached.map((u) => ({ id: u.id, slug: u.slug, name: u.name, iconPngUrl: u.iconPngUrl })));
+      setShapeUniverses(
+        cached.map((u) => ({
+          id: u.id,
+          slug: u.slug,
+          name: u.name,
+          tagline: u.tagline,
+          accentHex: u.accentColor || "#8b6eff",
+          iconPngUrl: u.iconPngUrl,
+        }))
+      );
     }
     let active = true;
     (async () => {
@@ -1195,6 +1291,16 @@ export function AnimationsLabClient() {
         const resolved = await fetchResolvedUniversesForStorefront();
         if (active && resolved.length > 0) {
           setNodes(resolved.map((u) => ({ id: u.id, slug: u.slug, name: u.name, iconPngUrl: u.iconPngUrl })));
+          setShapeUniverses(
+            resolved.map((u) => ({
+              id: u.id,
+              slug: u.slug,
+              name: u.name,
+              tagline: u.tagline,
+              accentHex: u.accentColor || "#8b6eff",
+              iconPngUrl: u.iconPngUrl,
+            }))
+          );
         }
       } catch {
         // Keep defaults
@@ -1230,57 +1336,35 @@ export function AnimationsLabClient() {
         @keyframes labReticleClampOnce { 0% { transform: scale(1.36); opacity: 0.1; } 65% { transform: scale(0.95); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
       `}</style>
 
-      {/* Top Controls Bar */}
-      <header className="border-b border-white/10 bg-[#090812]/95 px-4 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-xl border border-white/50 bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
-                ✦ كل تجارب النجوم (/lab)
-              </span>
-              <Link
-                href="/lab/transition/"
-                className="rounded-xl border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:border-white/45 hover:text-white"
-              >
-                🌊 موجة الفيديو والانتقالات (/lab/transition)
-              </Link>
-              <Link
-                href="/lab/transitions/"
-                className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                ❖ انتقالات المربعات والبوابة (/lab/transitions)
-              </Link>
-            </div>
+      {/* Unified 3-Icon Category Header with Clear Sub-Options */}
+      <LabCategoryHeader
+        currentPage="lab"
+        defaultCategory={activeCategory}
+        activeStarFilter={sectionFilter}
+        activeShapeFilter={selectedShape}
+        onSelectCategory={(cat) => {
+          setActiveCategory(cat);
+          syncLabUrl(cat, sectionFilter, selectedShape);
+        }}
+        onSelectStarFilter={(f) => {
+          setActiveCategory("stars");
+          setSectionFilter(f);
+          syncLabUrl("stars", f, selectedShape);
+        }}
+        onSelectShapeFilter={(s) => {
+          setActiveCategory("universe-shapes");
+          setSelectedShape(s);
+          syncLabUrl("universe-shapes", sectionFilter, s);
+        }}
+      />
 
-            <div className="flex flex-wrap items-center gap-2">
-              {(
-                [
-                  { id: "all", label: "عرض الكل (11)" },
-                  { id: "morphed", label: "★ النجمة المتحولة الجديدة" },
-                  { id: "ra-exact", label: "تجارب الجليتار القديمة (5)" },
-                  { id: "ornate-shapes", label: "الأشكال المنقوشة القديمة (5)" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSectionFilter(tab.id)}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    sectionFilter === tab.id
-                      ? "border-emerald-400/65 bg-emerald-500/15 text-emerald-200"
-                      : "border-white/12 bg-white/5 text-white/65 hover:border-white/30"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Star Lab Color & Glitter Controls Bar (Shown under Stars Category) */}
+      {activeCategory === "stars" ? (
+        <header className="border-b border-white/10 bg-[#090812]/80 px-4 py-4">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
             <div dir="rtl" className="text-right">
-              <h1 className="text-lg font-bold tracking-tight sm:text-xl">
-                مختبر النجوم الكامل: 5 تجارب على نفس هيدر RA.ai + الـ 5 أشكال المزخرفة بالجليتار
+              <h1 className="text-base font-bold tracking-tight sm:text-lg">
+                مختبر النجوم الكامل: النجمة المتحولة الجديدة + 5 تجارب RA.ai + 5 أشكال مزخرفة بالجليتار
               </h1>
             </div>
 
@@ -1325,38 +1409,49 @@ export function AnimationsLabClient() {
               </button>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
+      ) : null}
 
       <main className="space-y-4 py-4">
-        {/* FEATURED: New Morphed RA.ai Star Design (Variable Rim + 4 Spurs + Dark Cosmic Interior + Always-Silver Ring + Dash Track Tint) */}
-        {sectionFilter === "all" || sectionFilter === "morphed" ? (
-          <MorphedHeaderExperiment
-            nodes={nodes}
-            accentHex={customHex}
-            glitterDensity={glitterDensity}
+        {activeCategory === "universe-shapes" ? (
+          <UniverseShapesLabSection
+            universes={shapeUniverses}
+            selectedShape={selectedShape}
+            onSelectShape={(s) => {
+              setSelectedShape(s);
+              syncLabUrl("universe-shapes", sectionFilter, s);
+            }}
           />
-        ) : null}
-
-        {/* SECTION A: Exact RA.ai 5-Star Header Experiments */}
-        {sectionFilter === "all" || sectionFilter === "ra-exact"
-          ? RA_PROPOSALS.map((prop) => (
-              <ExactStarHeaderExperiment
-                key={`ra-${prop.index}`}
+        ) : (
+          <>
+            {/* FEATURED: New Morphed RA.ai Star Design (Variable Rim + 4 Spurs + Dark Cosmic Interior + Always-Silver Ring + Dash Track Tint) */}
+            {sectionFilter === "all" || sectionFilter === "morphed" ? (
+              <MorphedHeaderExperiment
                 nodes={nodes}
-                mode={prop.mode}
                 accentHex={customHex}
                 glitterDensity={glitterDensity}
-                badge={prop.badge}
-                index={prop.index}
-                title={prop.title}
-                summary={prop.summary}
               />
-            ))
-          : null}
+            ) : null}
 
-        {/* SECTION B: Restored Ornate 5 Shape Experiments (from 8dc04b0) */}
-        {sectionFilter === "all" || sectionFilter === "ornate-shapes" ? (
+            {/* SECTION A: Exact RA.ai 5-Star Header Experiments */}
+            {sectionFilter === "all" || sectionFilter === "ra-exact"
+              ? RA_PROPOSALS.map((prop) => (
+                  <ExactStarHeaderExperiment
+                    key={`ra-${prop.index}`}
+                    nodes={nodes}
+                    mode={prop.mode}
+                    accentHex={customHex}
+                    glitterDensity={glitterDensity}
+                    badge={prop.badge}
+                    index={prop.index}
+                    title={prop.title}
+                    summary={prop.summary}
+                  />
+                ))
+              : null}
+
+            {/* SECTION B: Restored Ornate 5 Shape Experiments (from 8dc04b0) */}
+            {sectionFilter === "all" || sectionFilter === "ornate-shapes" ? (
           <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-12">
             <div dir="rtl" className="border-t border-white/15 pt-6 text-right">
               <h2 className="text-lg font-bold text-white/90">
@@ -1524,7 +1619,9 @@ export function AnimationsLabClient() {
               )}
             </OrnateProposalCard>
           </div>
-        ) : null}
+            ) : null}
+          </>
+        )}
       </main>
     </div>
   );
